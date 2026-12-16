@@ -85,8 +85,8 @@ spec:
       managementState: Removed
     trustyai:
       managementState: {{ if .Values.trustyai.enabled }}Managed{{ else }}Removed{{ end }}
-      # Enables the mcp-guardrails overlay (new in 3.5).
-      mcpGuardrailsMode: false
+      # mcpGuardrailsMode (mcp-guardrails overlay, new in 3.5) stays at its default, false. Not set here: the v3->v2
+      # conversion drops it on read, so Argo CD showed a permanent OutOfSync.
       # LMEvalJob access to the internet / remote code execution. Both are deny by default; set allow only if you trust the sources.
       eval:
         lmeval:
