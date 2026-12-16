@@ -29,5 +29,13 @@ spec:
         backend: pv                           # Required: Storage backend for Tempo traces (pv, s3, or gcs)
         retention: 2160h0m0s                      # Optional: Retention period for trace data in hours
       # exporters: {}                           # External traces exporters
+{{- if .Values.modelsAsService.usageLogs.enabled }}
+    usageLogs:                                # MaaS usage records to a LokiStack deployed by the operator (RHOAI 3.6)
+      size: {{ .Values.modelsAsService.usageLogs.size }}
+      storage:
+        type: s3
+        secretName: maas-usage-logs-s3       # Secret-maas-usage-logs-s3.yaml
+        storageClassName: gp3-csi
+{{- end }}
 
 {{- end }}

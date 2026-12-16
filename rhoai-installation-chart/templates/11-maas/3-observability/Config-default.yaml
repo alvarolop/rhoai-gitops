@@ -1,0 +1,13 @@
+{{- if .Values.modelsAsService.enabled }}
+---
+# MaaS controller configuration, created by the controller. Server-side apply owns only the field below.
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: Config
+metadata:
+  name: default
+  annotations:
+    argocd.argoproj.io/sync-options: ServerSideApply=true,SkipDryRunOnMissingResource=true
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  usageMetricsDashboard: {{ .Values.modelsAsService.usageMetricsDashboard }}
+{{- end }}

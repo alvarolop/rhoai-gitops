@@ -65,6 +65,21 @@ modelsAsService:
   # (maas/1-subscriptions.sh, docs/011-maas.md). Turn the demo off to start without any model
   demo:
     enabled: true
+  # Usage logs (RHOAI 3.6): the MaaS gateway writes one record per request to a LokiStack that the operator deploys
+  # (DSCInitialization spec.monitoring.usageLogs), which feeds the Usage dashboards of the RHOAI console. Needs the Loki
+  # Operator (rhoai-dependencies/operator-loki) and an S3 bucket (auto-install.sh creates it in S4).
+  usageLogs:
+    enabled: true
+    size: 1x.demo  # LokiStack t-shirt size; the default 1x.extra-small asks 2 CPU and 8Gi per ingester
+    s3:
+      bucket: maas-usage-logs
+      endpoint: http://s4.s4.svc.cluster.local:7480
+      region: us-east-1
+      accessKey: s4admin
+      secretKey: s4secret
+  # Legacy Prometheus-based Usage dashboard (dashboard-3-maas-usage-admin). 3.6 removes it on upgrade unless this is true.
+  # The Limitador metrics behind it (authorized_hits...) are scraped either way, also into the cluster Thanos.
+  usageMetricsDashboard: true
 
   # Namespace of the second MaaS tenant (Technology Preview since RHOAI 3.5), the one that authenticates against Keycloak. It is
   # ai-tenant-<tenantName>, the name the MaaS controller gives an AITenant, created here (like models-as-a-service for the default

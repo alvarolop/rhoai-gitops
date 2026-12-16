@@ -337,6 +337,10 @@ if [[ "$INSTALL_S4" =~ ^([Tt]rue|[Yy]es|[1])$ ]]; then
     S4_S3_ACCESS_KEY=$S4_S3_ACCESS_KEY S4_S3_SECRET_KEY=$S4_S3_SECRET_KEY \
     ./addons/s3-bucket/create-s4-bucket.sh "$S4_NAMESPACE" "s4" "mlflow" "$S4_S3_REGION"
 
+    echo -e "\n7️⃣ Create the MaaS usage-logs bucket in S4 (LokiStack of the usage dashboards)"
+    S4_S3_ACCESS_KEY=$S4_S3_ACCESS_KEY S4_S3_SECRET_KEY=$S4_S3_SECRET_KEY \
+    ./addons/s3-bucket/create-s4-bucket.sh "$S4_NAMESPACE" "s4" "maas-usage-logs" "$S4_S3_REGION"
+
 else
     echo "⏭️  Skip installation of S4..."
 fi
