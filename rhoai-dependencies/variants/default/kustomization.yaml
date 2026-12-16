@@ -35,6 +35,8 @@ resources:
   - ../../perses
   - ../../operator-tempo
   - ../../operator-otel
+  # LokiStack for the MaaS usage logs of RHOAI 3.6 (usage dashboards)
+  - ../../operator-loki
 
   # MCP gateway (Technology Preview) for the agentic AI of the chart; configured later in the chart
   - ../../operator-mcp-gateway

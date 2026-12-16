@@ -1,0 +1,15 @@
+---
+# Loki Operator: RHOAI 3.6 deploys a LokiStack for the MaaS usage logs (DSCInitialization spec.monitoring.usageLogs)
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: loki-operator
+  namespace: openshift-operators-redhat
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  channel: stable-6.7
+  installPlanApproval: Automatic
+  name: loki-operator
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
