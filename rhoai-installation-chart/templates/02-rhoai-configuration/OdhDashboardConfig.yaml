@@ -62,7 +62,6 @@ spec:
     # Technology Preview (RHOAI 3.5 default: false). Enabled to enrich the UI.
     automl: true
     autorag: true
-    connectionTest: true  # Verify connection credentials (e.g. S4) before saving
     deploymentWizardYAMLViewer: true
     externalModels: {{ .Values.modelsAsService.enabled }}
     featureStoreAdmin: {{ .Values.featureStore.enabled }}
@@ -81,6 +80,14 @@ spec:
     externalVectorStores: false  # External vector stores for RAG
     globalProjectPrompts: false  # Global project setting for prompts in cluster settings
     mcpRegistry: {{ .Values.agentic.enabled }}  # MCP Registry tab in the MCP Servers page
+    # New in 3.6, flags the console tour asks for. Enabled to try them out.
+    skillRegistry: true
+    dataRegistry: true
+    dataConnectHub: true
+    genAiMcpRegistryServers: {{ .Values.agentic.enabled }}  # MCP servers in the Gen AI Studio playground
+    genAiAgentDeployment: {{ .Values.agentic.enabled }}  # Deploy playground configurations as agent endpoints
+    hardwareProfileDRA: true  # DRA fields in hardware profiles; they need dra.enabled to be usable
+    inferencePriorityField: true  # Priority field when deploying a model
   # Other spec fields (3.5), unset by default:
   modelServing:
     deploymentStrategy: recreate  # rolling | recreate. Recreate avoids a second replica waiting for a GPU during updates
