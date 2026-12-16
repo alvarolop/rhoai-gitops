@@ -1,5 +1,7 @@
 ---
-apiVersion: datasciencecluster.opendatahub.io/v2
+# DSC v3 (RHOAI 3.6+): the storage version. v2 is deprecated; v3 drops modelsAsService under kserve, wva,
+# trainingoperator and llamastackoperator, and moves dashboard, modelregistry and feastoperator (see below).
+apiVersion: datasciencecluster.opendatahub.io/v3
 kind: DataScienceCluster
 metadata:
   name: default-dsc
@@ -14,20 +16,30 @@ metadata:
 spec:
   components:
     dashboard:
-      managementState: Managed
+      standard:
+        managementState: Managed
+      # MaaS consumer portal (new in 3.6). Not used by this repo.
+      maasPortal:
+        managementState: Removed
     aipipelines:
       argoWorkflowsControllers:
         managementState: Managed
       managementState: Managed
-    feastoperator:
-      managementState: {{ if .Values.featureStore.enabled }}Managed{{ else }}Removed{{ end }}
+    # data is structural (no managementState of its own): Feature Store and Data Registry are toggled one by one
+    data:
+      featureStore:
+        managementState: {{ if .Values.featureStore.enabled }}Managed{{ else }}Removed{{ end }}
+      dataRegistry:
+        managementState: Removed
     # Models-as-a-Service (MaaS) lives in the AI Gateway component since RHOAI 3.5. It no longer needs KServe.
     aigateway:
       managementState: {{ if .Values.modelsAsService.enabled }}Managed{{ else }}Removed{{ end }}
       modelsAsAService:
         managementState: {{ if .Values.modelsAsService.enabled }}Managed{{ else }}Removed{{ end }}
-      # Batch gateway operator (new in 3.5). Not used by this repo.
+      # Batch gateway operator (new in 3.5) and AI Grid (new in 3.6). Not used by this repo.
       batchGateway:
+        managementState: Removed
+      aiGrid:
         managementState: Removed
     kserve:
       managementState: Managed
@@ -42,14 +54,11 @@ spec:
       #     limits: {cpu: 200m, memory: 128Mi}
       modelCache:
         managementState: Removed
-      # Deprecated since 3.5 (kept through 3.6) in favor of aigateway.modelsAsAService. Removed -> Managed is blocked.
-      modelsAsService:
+      modelExpress:
         managementState: Removed
       nim:
         managementState: {{ if .Values.nim.enabled }}Managed{{ else }}Removed{{ end }}
       rawDeploymentServiceConfig: Headless
-      wva:
-        managementState: Removed
     kueue:
       # false (default): the operator creates no queues; they are defined in templates/04-kueue/. The two default
       # names below are only used when this is true.
@@ -57,15 +66,13 @@ spec:
       defaultClusterQueueName: default-cq
       defaultLocalQueueName: default
       managementState: {{ if .Values.distributedWorkloads.enabled }}Unmanaged{{ else }}Removed{{ end }}
-    # Llama Stack was renamed to OGX in RHOAI 3.5. llamastackoperator is deprecated and kept Removed so only OGX runs.
-    llamastackoperator:
-      managementState: Removed
     # MCP lifecycle operator (new in 3.5): deploys the servers of the MCP Catalog
     mcplifecycleoperator:
       managementState: {{ if .Values.agentic.enabled }}Managed{{ else }}Removed{{ end }}
-    modelregistry:
+    # Model Registry (modelregistry in v2). instancesNamespace cannot change while aiHub is Managed.
+    aiHub:
       managementState: {{ if .Values.modelRegistry.enabled }}Managed{{ else }}Removed{{ end }}
-      registriesNamespace: rhoai-model-registries
+      instancesNamespace: rhoai-model-registries
     mlflowoperator:
       managementState: {{ if .Values.mlflow.enabled }}Managed{{ else }}Removed{{ end }}
     ogx:
@@ -77,16 +84,17 @@ spec:
     workbenches:
       workbenchNamespace: rhods-notebooks
       managementState: Managed
+      # Workbenches 2.0 (Developer Preview in 3.6)
+      workbenchesV2:
+        managementState: Removed
     # Kubeflow Trainer v2 (TrainJob and ClusterTrainingRuntime), the current way to train and tune models
     trainer:
       managementState: {{ if .Values.training.enabled }}Managed{{ else }}Removed{{ end }}
-    # Kubeflow Training Operator v1 (PyTorchJob...): deprecated since 2.25 in favor of Trainer v2, always off
-    trainingoperator:
-      managementState: Removed
     trustyai:
       managementState: {{ if .Values.trustyai.enabled }}Managed{{ else }}Removed{{ end }}
-      # mcpGuardrailsMode (mcp-guardrails overlay, new in 3.5) stays at its default, false. Not set here: the v3->v2
-      # conversion drops it on read, so Argo CD showed a permanent OutOfSync.
+      # Enables the mcp-guardrails overlay (new in 3.5). With the v2 manifest the v3->v2 conversion dropped it on read
+      # and Argo CD showed OutOfSync; v3 keeps it.
+      mcpGuardrailsMode: false
       # LMEvalJob access to the internet / remote code execution. Both are deny by default; set allow only if you trust the sources.
       eval:
         lmeval:
