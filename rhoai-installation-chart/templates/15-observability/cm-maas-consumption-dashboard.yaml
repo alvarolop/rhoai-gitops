@@ -1,0 +1,16 @@
+{{- if .Values.modelsAsService.enabled }}
+---
+# OpenShift console dashboard (Observe > Dashboards > "Alvaro - MaaS consumption"). A bit more detail than the RHOAI
+# Usage dashboard, read from the cluster Thanos: tokens, requests and 429 per use case, user and model (Limitador), and
+# the engine side of the same models (prompt, generated and cached tokens). See docs/metrics-catalog.md.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: maas-consumption-dashboard
+  namespace: openshift-config-managed
+  labels:
+    console.openshift.io/dashboard: "true"
+data:
+  maas-consumption.json: |
+{{- .Files.Get "files/15-observability/maas-consumption-dashboard.json" | nindent 4 }}
+{{- end }}

@@ -1,0 +1,800 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": false,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "collapsed": false,
+      "datasource": null,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "id": 1,
+      "title": "Consumption per use case (MaaS)",
+      "type": "row",
+      "span": 12
+    },
+    {
+      "datasource": "$datasource",
+      "description": "Tokens consumed through MaaS in the window (prompt + completion), counted by Limitador",
+      "format": "short",
+      "decimals": 0,
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "id": 2,
+      "valueName": "current",
+      "nullPointMode": "connected",
+      "targets": [
+        {
+          "expr": "sum(increase(authorized_hits{subscription=~\"$subscription\",user=~\"$user\",model=~\"$model\"}[$window])) or vector(0)",
+          "instant": true,
+          "interval": "",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "title": "Tokens",
+      "type": "singlestat",
+      "span": 2
+    },
+    {
+      "datasource": "$datasource",
+      "description": "Accepted requests in the window",
+      "format": "short",
+      "decimals": 0,
+      "gridPos": {
+        "x": 6,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "id": 3,
+      "valueName": "current",
+      "nullPointMode": "connected",
+      "targets": [
+        {
+          "expr": "sum(increase(authorized_calls{subscription=~\"$subscription\",user=~\"$user\"}[$window])) or vector(0)",
+          "instant": true,
+          "interval": "",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "title": "Requests",
+      "type": "singlestat",
+      "span": 2
+    },
+    {
+      "datasource": "$datasource",
+      "description": "Requests rejected because the subscription ran out of tokens",
+      "format": "short",
+      "decimals": 0,
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "id": 4,
+      "valueName": "current",
+      "nullPointMode": "connected",
+      "targets": [
+        {
+          "expr": "sum(increase(limited_calls{subscription=~\"$subscription\",user=~\"$user\"}[$window])) or vector(0)",
+          "instant": true,
+          "interval": "",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "title": "Rejected (429)",
+      "type": "singlestat",
+      "span": 2
+    },
+    {
+      "datasource": "$datasource",
+      "description": "Share of the prompt tokens that vLLM read from the prefix cache in the window (all traffic of the selected models, not only MaaS)",
+      "format": "percent",
+      "decimals": 1,
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "id": 5,
+      "valueName": "current",
+      "nullPointMode": "connected",
+      "targets": [
+        {
+          "expr": "100 * (sum(increase(vllm:prompt_tokens_cached_total{model_name=~\"$model\"}[$window])) or vector(0)) / clamp_min(sum(increase(vllm:prompt_tokens_total{model_name=~\"$model\"}[$window])), 1)",
+          "instant": true,
+          "interval": "",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "title": "Prompt tokens from cache",
+      "type": "singlestat",
+      "span": 2
+    },
+    {
+      "aliasColors": {},
+      "bars": false,
+      "dashLength": 10,
+      "dashes": false,
+      "datasource": "$datasource",
+      "description": "MaaS tokens per minute, per subscription",
+      "fill": 1,
+      "fillGradient": 0,
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "id": 6,
+      "legend": {
+        "show": true,
+        "alignAsTable": false,
+        "values": false
+      },
+      "lines": true,
+      "linewidth": 2,
+      "nullPointMode": "null",
+      "percentage": false,
+      "pointradius": 2,
+      "points": false,
+      "renderer": "flot",
+      "seriesOverrides": [],
+      "spaceLength": 10,
+      "stack": true,
+      "steppedLine": false,
+      "targets": [
+        {
+          "expr": "sum by (subscription) (rate(authorized_hits{subscription=~\"$subscription\",user=~\"$user\",model=~\"$model\"}[5m])) * 60",
+          "interval": "",
+          "legendFormat": "{{subscription}}",
+          "refId": "A"
+        }
+      ],
+      "thresholds": [],
+      "timeRegions": [],
+      "title": "Tokens per minute by use case",
+      "tooltip": {
+        "shared": true,
+        "sort": 2,
+        "value_type": "individual"
+      },
+      "type": "graph",
+      "xaxis": {
+        "mode": "time",
+        "show": true,
+        "values": []
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "logBase": 1,
+          "min": 0,
+          "show": true
+        },
+        {
+          "format": "short",
+          "logBase": 1,
+          "show": false
+        }
+      ],
+      "yaxis": {
+        "align": false
+      },
+      "span": 4
+    },
+    {
+      "aliasColors": {},
+      "bars": false,
+      "dashLength": 10,
+      "dashes": false,
+      "datasource": "$datasource",
+      "description": "Requests rejected by the token limit of the subscription",
+      "fill": 0,
+      "fillGradient": 0,
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "id": 7,
+      "legend": {
+        "show": true,
+        "alignAsTable": false,
+        "values": false
+      },
+      "lines": true,
+      "linewidth": 2,
+      "nullPointMode": "null",
+      "percentage": false,
+      "pointradius": 2,
+      "points": false,
+      "renderer": "flot",
+      "seriesOverrides": [],
+      "spaceLength": 10,
+      "stack": false,
+      "steppedLine": false,
+      "targets": [
+        {
+          "expr": "sum by (subscription) (rate(limited_calls{subscription=~\"$subscription\",user=~\"$user\"}[5m])) * 60",
+          "interval": "",
+          "legendFormat": "{{subscription}}",
+          "refId": "A"
+        }
+      ],
+      "thresholds": [],
+      "timeRegions": [],
+      "title": "429 per minute by use case",
+      "tooltip": {
+        "shared": true,
+        "sort": 2,
+        "value_type": "individual"
+      },
+      "type": "graph",
+      "xaxis": {
+        "mode": "time",
+        "show": true,
+        "values": []
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "logBase": 1,
+          "min": 0,
+          "show": true
+        },
+        {
+          "format": "short",
+          "logBase": 1,
+          "show": false
+        }
+      ],
+      "yaxis": {
+        "align": false
+      },
+      "span": 4
+    },
+    {
+      "datasource": "$datasource",
+      "description": "Totals in the window. Tokens per request is the average size of a call; the limit of each subscription is in its MaaSSubscription (not a metric)",
+      "fontSize": "90%",
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 8
+      },
+      "id": 8,
+      "scroll": true,
+      "showHeader": true,
+      "sort": {
+        "col": 4,
+        "desc": true
+      },
+      "styles": [
+        {
+          "alias": "Time",
+          "pattern": "Time",
+          "type": "hidden"
+        },
+        {
+          "alias": "Tokens",
+          "pattern": "Value #A",
+          "type": "number",
+          "unit": "short",
+          "decimals": 0
+        },
+        {
+          "alias": "Requests",
+          "pattern": "Value #B",
+          "type": "number",
+          "unit": "short",
+          "decimals": 0
+        },
+        {
+          "alias": "Rejected (429)",
+          "pattern": "Value #C",
+          "type": "number",
+          "unit": "short",
+          "decimals": 0
+        },
+        {
+          "alias": "Tokens / request",
+          "pattern": "Value #D",
+          "type": "number",
+          "unit": "short",
+          "decimals": 0
+        },
+        {
+          "alias": "subscription",
+          "pattern": "subscription",
+          "type": "string"
+        },
+        {
+          "alias": "user",
+          "pattern": "user",
+          "type": "string"
+        },
+        {
+          "alias": "model",
+          "pattern": "model",
+          "type": "string"
+        }
+      ],
+      "targets": [
+        {
+          "expr": "round(sum by (user, subscription, model) (increase(authorized_hits{subscription=~\"$subscription\",user=~\"$user\",model=~\"$model\"}[$window])))",
+          "format": "table",
+          "instant": true,
+          "interval": "",
+          "legendFormat": "",
+          "refId": "A"
+        },
+        {
+          "expr": "round(sum by (user, subscription, model) (sum by (user, subscription, limitador_namespace) (increase(authorized_calls{subscription=~\"$subscription\",user=~\"$user\"}[$window])) * on (user, subscription, limitador_namespace) group_left(model) (0 * max by (user, subscription, limitador_namespace, model) (authorized_hits{model=~\"$model\"}) + 1)))",
+          "format": "table",
+          "instant": true,
+          "interval": "",
+          "legendFormat": "",
+          "refId": "B"
+        },
+        {
+          "expr": "round(sum by (user, subscription, model) (sum by (user, subscription, limitador_namespace) (increase(limited_calls{subscription=~\"$subscription\",user=~\"$user\"}[$window])) * on (user, subscription, limitador_namespace) group_left(model) (0 * max by (user, subscription, limitador_namespace, model) (authorized_hits{model=~\"$model\"}) + 1)))",
+          "format": "table",
+          "instant": true,
+          "interval": "",
+          "legendFormat": "",
+          "refId": "C"
+        },
+        {
+          "expr": "round(sum by (user, subscription, model) (increase(authorized_hits{subscription=~\"$subscription\",user=~\"$user\",model=~\"$model\"}[$window])) / clamp_min(sum by (user, subscription, model) (sum by (user, subscription, limitador_namespace) (increase(authorized_calls{subscription=~\"$subscription\",user=~\"$user\"}[$window])) * on (user, subscription, limitador_namespace) group_left(model) (0 * max by (user, subscription, limitador_namespace, model) (authorized_hits{model=~\"$model\"}) + 1)), 1))",
+          "format": "table",
+          "instant": true,
+          "interval": "",
+          "legendFormat": "",
+          "refId": "D"
+        }
+      ],
+      "title": "Consumption by use case, user and model",
+      "transform": "table",
+      "type": "table",
+      "span": 12
+    },
+    {
+      "collapsed": false,
+      "datasource": null,
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 24,
+        "h": 1
+      },
+      "id": 9,
+      "title": "Tokens in the engine (vLLM, per model)",
+      "type": "row",
+      "span": 12
+    },
+    {
+      "aliasColors": {},
+      "bars": false,
+      "dashLength": 10,
+      "dashes": false,
+      "datasource": "$datasource",
+      "description": "Input and output tokens. Output is the expensive part: decoding is sequential",
+      "fill": 0,
+      "fillGradient": 0,
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 12,
+        "h": 8
+      },
+      "id": 10,
+      "legend": {
+        "show": true,
+        "alignAsTable": false,
+        "values": false
+      },
+      "lines": true,
+      "linewidth": 2,
+      "nullPointMode": "null",
+      "percentage": false,
+      "pointradius": 2,
+      "points": false,
+      "renderer": "flot",
+      "seriesOverrides": [],
+      "spaceLength": 10,
+      "stack": false,
+      "steppedLine": false,
+      "targets": [
+        {
+          "expr": "sum by (model_name) (rate(vllm:prompt_tokens_total{model_name=~\"$model\"}[5m])) * 60",
+          "interval": "",
+          "legendFormat": "{{model_name}} \u00b7 prompt",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (model_name) (rate(vllm:generation_tokens_total{model_name=~\"$model\"}[5m])) * 60",
+          "interval": "",
+          "legendFormat": "{{model_name}} \u00b7 generated",
+          "refId": "B"
+        }
+      ],
+      "thresholds": [],
+      "timeRegions": [],
+      "title": "Prompt vs generated tokens per minute",
+      "tooltip": {
+        "shared": true,
+        "sort": 2,
+        "value_type": "individual"
+      },
+      "type": "graph",
+      "xaxis": {
+        "mode": "time",
+        "show": true,
+        "values": []
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "logBase": 1,
+          "min": 0,
+          "show": true
+        },
+        {
+          "format": "short",
+          "logBase": 1,
+          "show": false
+        }
+      ],
+      "yaxis": {
+        "align": false
+      },
+      "span": 4
+    },
+    {
+      "aliasColors": {},
+      "bars": false,
+      "dashLength": 10,
+      "dashes": false,
+      "datasource": "$datasource",
+      "description": "Size of the calls. A growing prompt usually means a growing conversation history or RAG context",
+      "fill": 0,
+      "fillGradient": 0,
+      "gridPos": {
+        "x": 12,
+        "y": 22,
+        "w": 12,
+        "h": 8
+      },
+      "id": 11,
+      "legend": {
+        "show": true,
+        "alignAsTable": false,
+        "values": false
+      },
+      "lines": true,
+      "linewidth": 2,
+      "nullPointMode": "null",
+      "percentage": false,
+      "pointradius": 2,
+      "points": false,
+      "renderer": "flot",
+      "seriesOverrides": [],
+      "spaceLength": 10,
+      "stack": false,
+      "steppedLine": false,
+      "targets": [
+        {
+          "expr": "sum by (model_name) (rate(vllm:request_prompt_tokens_sum{model_name=~\"$model\"}[5m])) / clamp_min(sum by (model_name) (rate(vllm:request_prompt_tokens_count{model_name=~\"$model\"}[5m])), 1e-9)",
+          "interval": "",
+          "legendFormat": "{{model_name}} \u00b7 prompt",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (model_name) (rate(vllm:request_generation_tokens_sum{model_name=~\"$model\"}[5m])) / clamp_min(sum by (model_name) (rate(vllm:request_generation_tokens_count{model_name=~\"$model\"}[5m])), 1e-9)",
+          "interval": "",
+          "legendFormat": "{{model_name}} \u00b7 generated",
+          "refId": "B"
+        }
+      ],
+      "thresholds": [],
+      "timeRegions": [],
+      "title": "Average tokens per request",
+      "tooltip": {
+        "shared": true,
+        "sort": 2,
+        "value_type": "individual"
+      },
+      "type": "graph",
+      "xaxis": {
+        "mode": "time",
+        "show": true,
+        "values": []
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "logBase": 1,
+          "min": 0,
+          "show": true
+        },
+        {
+          "format": "short",
+          "logBase": 1,
+          "show": false
+        }
+      ],
+      "yaxis": {
+        "align": false
+      },
+      "span": 4
+    },
+    {
+      "datasource": "$datasource",
+      "description": "Totals in the window, from vLLM (all the traffic of the model, MaaS or not)",
+      "fontSize": "90%",
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
+        "h": 6
+      },
+      "id": 12,
+      "scroll": true,
+      "showHeader": true,
+      "sort": {
+        "col": 2,
+        "desc": true
+      },
+      "styles": [
+        {
+          "alias": "Time",
+          "pattern": "Time",
+          "type": "hidden"
+        },
+        {
+          "alias": "Prompt tokens",
+          "pattern": "Value #A",
+          "type": "number",
+          "unit": "short",
+          "decimals": 0
+        },
+        {
+          "alias": "Cached prompt tokens",
+          "pattern": "Value #B",
+          "type": "number",
+          "unit": "short",
+          "decimals": 0
+        },
+        {
+          "alias": "Generated tokens",
+          "pattern": "Value #C",
+          "type": "number",
+          "unit": "short",
+          "decimals": 0
+        },
+        {
+          "alias": "Requests",
+          "pattern": "Value #D",
+          "type": "number",
+          "unit": "short",
+          "decimals": 0
+        },
+        {
+          "alias": "Prefix cache hit %",
+          "pattern": "Value #E",
+          "type": "number",
+          "unit": "percent",
+          "decimals": 1
+        },
+        {
+          "alias": "model_name",
+          "pattern": "model_name",
+          "type": "string"
+        }
+      ],
+      "targets": [
+        {
+          "expr": "round(sum by (model_name) (increase(vllm:prompt_tokens_total{model_name=~\"$model\"}[$window])))",
+          "format": "table",
+          "instant": true,
+          "interval": "",
+          "legendFormat": "",
+          "refId": "A"
+        },
+        {
+          "expr": "round(sum by (model_name) (increase(vllm:prompt_tokens_cached_total{model_name=~\"$model\"}[$window])))",
+          "format": "table",
+          "instant": true,
+          "interval": "",
+          "legendFormat": "",
+          "refId": "B"
+        },
+        {
+          "expr": "round(sum by (model_name) (increase(vllm:generation_tokens_total{model_name=~\"$model\"}[$window])))",
+          "format": "table",
+          "instant": true,
+          "interval": "",
+          "legendFormat": "",
+          "refId": "C"
+        },
+        {
+          "expr": "round(sum by (model_name) (increase(vllm:request_success_total{model_name=~\"$model\"}[$window])))",
+          "format": "table",
+          "instant": true,
+          "interval": "",
+          "legendFormat": "",
+          "refId": "D"
+        },
+        {
+          "expr": "100 * sum by (model_name) (increase(vllm:prefix_cache_hits_total{model_name=~\"$model\"}[$window])) / clamp_min(sum by (model_name) (increase(vllm:prefix_cache_queries_total{model_name=~\"$model\"}[$window])), 1)",
+          "format": "table",
+          "instant": true,
+          "interval": "",
+          "legendFormat": "",
+          "refId": "E"
+        }
+      ],
+      "title": "Engine totals per model",
+      "transform": "table",
+      "type": "table",
+      "span": 12
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 22,
+  "style": "dark",
+  "tags": [
+    "maas",
+    "llm",
+    "usage"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "default",
+          "value": "default"
+        },
+        "hide": 0,
+        "label": null,
+        "name": "datasource",
+        "options": [],
+        "query": "prometheus",
+        "refresh": 1,
+        "regex": "",
+        "type": "datasource"
+      },
+      {
+        "auto": false,
+        "current": {
+          "text": "1h",
+          "value": "1h"
+        },
+        "hide": 0,
+        "label": "Window",
+        "name": "window",
+        "options": [
+          {
+            "selected": false,
+            "text": "15m",
+            "value": "15m"
+          },
+          {
+            "selected": true,
+            "text": "1h",
+            "value": "1h"
+          },
+          {
+            "selected": false,
+            "text": "6h",
+            "value": "6h"
+          },
+          {
+            "selected": false,
+            "text": "24h",
+            "value": "24h"
+          }
+        ],
+        "query": "15m,1h,6h,24h",
+        "refresh": 2,
+        "type": "interval"
+      },
+      {
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": "$datasource",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Use case (subscription)",
+        "multi": true,
+        "name": "subscription",
+        "options": [],
+        "query": "label_values(authorized_hits, subscription)",
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": "$datasource",
+        "hide": 0,
+        "includeAll": true,
+        "label": "User",
+        "multi": true,
+        "name": "user",
+        "options": [],
+        "query": "label_values(authorized_hits{subscription=~\"$subscription\"}, user)",
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": "$datasource",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Model",
+        "multi": true,
+        "name": "model",
+        "options": [],
+        "query": "label_values(authorized_hits{subscription=~\"$subscription\"}, model)",
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h"
+    ]
+  },
+  "timezone": "",
+  "title": "Alvaro - MaaS consumption",
+  "uid": "maas-consumption",
+  "version": 1
+}

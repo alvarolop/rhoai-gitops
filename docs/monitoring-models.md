@@ -387,12 +387,14 @@ Compared with what the community watches (section 1), for this stack:
 
 ## 4. Where the data lives today
 
+The full list of metrics per source, with endpoints and monitors, is in [metrics-catalog.md](metrics-catalog.md).
+
 The inventory that a unified view has to merge. Observed on the cluster of this repo:
 
 | # | Source | What it stores | Who reads it | How it is fed |
 |---|---|---|---|---|
 | A | **OpenShift monitoring + user workload monitoring** (`thanos-querier` in `openshift-monitoring`) | everything scraped from the cluster and user namespaces: DCGM and GPU Operator, kube-state-metrics, Kueue, Kuadrant and the Istio gateways, the llm-d EPP, the vLLM engines (both `vllm:` and `kserve_vllm:`), about 3,900 metric names | OpenShift console → Observe; the Grafana of this repo (datasource `prometheus-grafana`) | `ServiceMonitor` and `PodMonitor`; user workload monitoring on (`INSTALL_MONITORING`) |
-| B | **RHOAI platform stack** (`data-science-monitoringstack` and `data-science-thanos-querier` in `redhat-ods-monitoring`, plus Perses) | a curated subset of about 850 names: `kserve_vllm:` (16 metric names), raw `vllm:`, `istio_*`, the four `accelerator_*`, `limitador_up` | RHOAI dashboard → Observe & monitor (Cluster, Models, Usage, LLM Traffic, Performance, Utilization) | OpenTelemetry collector with a target allocator; workloads opt in with `monitoring.opendatahub.io/scrape=true`; can export through `DSCInitialization.spec.monitoring.metrics.exporters` |
+| B | **RHOAI platform stack** (`data-science-monitoringstack` and `data-science-thanos-querier` in `redhat-ods-monitoring`, plus Perses) | a curated subset of about 850 names: `kserve_vllm:` (16 metric names), raw `vllm:`, `istio_*`, the four `accelerator_*`, the Limitador counters as `authorized_hits_total`, `authorized_calls_total` and `limited_calls_total` | RHOAI dashboard → Observe & monitor (Cluster, Models, Usage, LLM Traffic, Performance, Utilization) | OpenTelemetry collector with a target allocator; workloads opt in with `monitoring.opendatahub.io/scrape=true`; can export through `DSCInitialization.spec.monitoring.metrics.exporters` |
 | C | **Tempo** (`redhat-ods-monitoring` and `openshift-tempo`) | traces (90 days, sampling 0.1 in this repo) | Grafana (datasource `tempo`), Perses | OTLP into the collector |
 | D | **Grafana of this repo** (`INSTALL_GRAFANA`) | nothing of its own: 5 llm-d and 2 MaaS dashboards over A and C | people | Grafana operator, `GrafanaDashboard` |
 | E | **NVIDIA GPU console plugin** | the GPU view of the OpenShift console | admins | DCGM through A |
@@ -401,7 +403,7 @@ The inventory that a unified view has to merge. Observed on the cluster of this 
 Why it feels fragmented:
 
 - The same metric exists twice with different names: vLLM appears as `vllm:*` and `kserve_vllm:*`. The RHOAI dashboards use the second; the Grafana dashboards of this repo use the first.
-- MaaS consumption is not in B (only `limitador_up` is). The RHOAI *Usage* dashboard and our Grafana dashboards may not read the same store; confirm it when MaaS has traffic.
+- MaaS consumption is in both stores under different names: `authorized_hits` in A (read by Grafana and the Perses dashboards of this repo) and `authorized_hits_total` in B (read by the RHOAI *Usage* dashboard). See [metrics-catalog.md](metrics-catalog.md) for every metric, its endpoint and its store.
 - The GPU dashboards of the platform show utilization, not cost. Nothing in A or B computes cost or cost per token.
 - User workload monitoring is a prerequisite for several things (llm-d scraping, MaaS usage), while B needs the Cluster Observability, Tempo and OpenTelemetry operators.
 
