@@ -78,4 +78,6 @@ The cluster Thanos (`openshift-monitoring`) also has the counters, as `authorize
 
 Limitador counts per **user, subscription and model**, not per API key: the two keys of the test add up in one row. To tell applications apart, give each one its own subscription (one key per subscription) or its own user.
 
+Token limits apply only to `/v1/chat/completions`. RHOAI 3.6 known issue: requests to `/v1/messages` (Claude Code) and `/v1/responses` (Codex) report usage without `total_tokens`, so Limitador neither counts nor limits them. Use `/v1/chat/completions` when the usage must show.
+
 The default subscription allows 100000 tokens per hour. A few runs in the same hour end in 429, which the dashboard shows as *Total rate limited*.

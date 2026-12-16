@@ -59,9 +59,9 @@ spec:
     roleManagement: true
     trainingJobs: true
     gpuaas: true
-    # Technology Preview (RHOAI 3.5 default: false). Enabled to enrich the UI.
-    automl: true
-    autorag: true
+    automl: true  # GA in 3.6
+    autorag: true  # GA in 3.6
+    # Technology Preview (default: false). Enabled to enrich the UI.
     deploymentWizardYAMLViewer: true
     externalModels: {{ .Values.modelsAsService.enabled }}
     featureStoreAdmin: {{ .Values.featureStore.enabled }}
@@ -88,7 +88,7 @@ spec:
     genAiAgentDeployment: {{ .Values.agentic.enabled }}  # Deploy playground configurations as agent endpoints
     hardwareProfileDRA: true  # DRA fields in hardware profiles; they need dra.enabled to be usable
     inferencePriorityField: true  # Priority field when deploying a model
-  # Other spec fields (3.5), unset by default:
+  # Other spec fields, unset by default:
   modelServing:
     deploymentStrategy: recreate  # rolling | recreate. Recreate avoids a second replica waiting for a GPU during updates
     isLLMdDefault: {{ .Values.llm_d.enabled }}  # pre-select llm-d in the deployment wizard

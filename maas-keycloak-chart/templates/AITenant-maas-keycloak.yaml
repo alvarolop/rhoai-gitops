@@ -1,6 +1,6 @@
 {{- $t := .Values }}
 ---
-# Second MaaS tenant (Technology Preview in RHOAI 3.5). The controller creates the namespace ai-tenant-<name>, a maas-api
+# Second MaaS tenant (Technology Preview since RHOAI 3.5). The controller creates the namespace ai-tenant-<name>, a maas-api
 # of its own in redhat-ai-gateway-infra, the gateway-scoped AuthPolicy and the tenant-admin Roles (no RoleBindings).
 # Without spec.oidc a tenant would use OpenShift TokenReview; with it, Keycloak tokens are validated against the issuer.
 apiVersion: maas.opendatahub.io/v1alpha1

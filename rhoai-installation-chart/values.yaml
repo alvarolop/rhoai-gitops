@@ -26,8 +26,9 @@ distributedWorkloads:
 ogx:
   enabled: true
 
-# Agentic AI of OpenShift AI 3.5 (Developer Preview, not supported), all in one flag: MCP (lifecycle operator, MCP Catalog
-# and Registry), Agents Catalog, saved agents and Agent Ops in Gen AI Studio, and custom AI asset endpoints.
+# Agentic AI of OpenShift AI 3.6 (mostly Developer and Technology Preview), all in one flag: MCP (lifecycle operator, GA;
+# MCP Catalog and Registry), Agents Catalog, saved and deployed agents and Agent Ops in Gen AI Studio, and custom AI asset
+# endpoints.
 # The playground agents need ogx on.
 agentic:
   enabled: true
@@ -65,7 +66,7 @@ modelsAsService:
   demo:
     enabled: true
 
-  # Namespace of the second MaaS tenant (Technology Preview in RHOAI 3.5), the one that authenticates against Keycloak. It is
+  # Namespace of the second MaaS tenant (Technology Preview since RHOAI 3.5), the one that authenticates against Keycloak. It is
   # ai-tenant-<tenantName>, the name the MaaS controller gives an AITenant, created here (like models-as-a-service for the default
   # tenant) together with its Kueue LocalQueues and the DRA claim templates. The models of the tenant run in it. The tenant itself
   # (Gateway, Route, AITenant) is the maas-keycloak-chart, deployed by its own Argo CD Application so that it cannot

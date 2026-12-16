@@ -4,6 +4,8 @@
 # before the provider exists (the Ingress operator installs it when the first GatewayClass appears), so Kuadrant stays
 # MissingDependency and no AuthPolicy or TokenRateLimitPolicy is accepted. This hook waits for the provider and
 # restarts the operator (deleting its pod) only in that case. Without the problem it changes nothing.
+# It is the documented workaround of a RHOAI 3.6 known issue ("Red Hat Connectivity Link caches missing dependencies and
+# does not enforce authentication or rate limiting", RHCL 1.4.3 and 1.5): the condition fails open, so keep this hook.
 apiVersion: batch/v1
 kind: Job
 metadata:

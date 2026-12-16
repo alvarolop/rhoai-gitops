@@ -1,4 +1,4 @@
-# Training and predictive ML in RHOAI 3.5
+# Training and predictive ML in RHOAI 3.6
 
 RHOAI has several ways to "train", and they are not interchangeable. This is how they fit and what the chart sets up.
 
@@ -34,7 +34,7 @@ Plan for this repo: **fine-tuning of a small model on GPU with `TrainJob`**, and
 ## 4. Pipelines and AutoML
 
 - **AI Pipeline:** steps are containers with inputs and outputs. If a step later needs Ray, only that step changes (it creates a `RayJob` or connects to a `RayCluster` and waits); the rest of the pipeline stays.
-- **AutoML (Technology Preview in 3.5):** a ready-made pipeline. You give it a CSV in S3 (up to 32 MiB from the dashboard, 100 MB from S3) and a task (binary or multiclass classification, regression, time series). It trains candidates, shows a leaderboard with ROC and precision-recall curves, and registers the best model in the Model Registry. AutoGluon is available as a serving runtime (Technology Preview).
+- **AutoML (GA in 3.6, Technology Preview in 3.5):** a ready-made pipeline. You give it a CSV in S3 (up to 32 MiB from the dashboard, 100 MB from S3) and a task (binary or multiclass classification, regression, time series). It trains candidates, shows a leaderboard with ROC and precision-recall curves, and registers the best model in the Model Registry. AutoGluon is available as a serving runtime (Technology Preview).
 - AutoML cannot be edited: no algorithm choice, no hyperparameters, no Ray. If more control is needed, drop AutoML and write your own pipeline; the two cannot be mixed. The registered model of an AutoML run can be the input of your own pipeline.
 - Needs a pipeline server in the project with "Enable AutoML and AutoRAG pipelines" (`managedPipelines: {}` in the `DataSciencePipelinesApplication`), and `dashboardConfig.automl: true` (already in `OdhDashboardConfig.yaml`).
 - Known issue RHOAIENG-64768: AutoML and AutoRAG runs can fail with image pull errors; the release notes ask to upload updated pipeline definitions before the first run.

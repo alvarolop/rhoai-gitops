@@ -1,4 +1,4 @@
-# Second MaaS tenant (Technology Preview in RHOAI 3.5), deployed by its own Argo CD Application (application-maas-keycloak.yaml)
+# Second MaaS tenant (Technology Preview since RHOAI 3.5), deployed by its own Argo CD Application (application-maas-keycloak.yaml)
 # so that a problem here cannot block or degrade rhoai-installation. The default tenant (models-as-a-service) is not touched.
 # What it needs from rhoai-installation: the namespace ai-tenant-<tenantName> with its LocalQueues and DRA claim templates
 # (modelsAsService.keycloak.enabled there) and MaaS itself. The models of the tenant run in that namespace

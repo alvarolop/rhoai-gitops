@@ -332,9 +332,9 @@ curl -s "$MODEL_REGISTRY_HOST/api/model_registry/v1alpha3/registered_models/${MO
 
 If you want to try this feature, I recommend you to follow the RH documentation:
 
-- Documentation step 1: [Enabling the model registry component](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/managing_model_registries/enabling-the-model-registry-component_managing-model-registries).
-- Documentation step 2: [Managing model registries](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/managing_model_registries).
-- Documentation step 3: [Working with model registries](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/working_with_model_registries).
+- Documentation step 1: [Set up model registries](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-set_up_model_registries).
+- Documentation step 2: [Manage model registries](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-manage_model_registries).
+- Documentation step 3: [Register, version, govern, and discover models](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-header_rhoai_3_register_version_govern_and_discover_models).
 
 ### Feature Store
 
@@ -351,7 +351,7 @@ oc create job feast-sample-now --from=cronjob/feast-sample -n rhoai-feature-stor
 
 The stores are ephemeral, which is fine for short-lived clusters. To keep them in PVCs, uncomment the `persistence` blocks in `FeatureStore.yaml` (or the `pvc-feature-store-*.yaml` templates). The Feature Store UI is available in the dashboard (label `feature-store-ui: enabled` and `featureStoreAdmin` in the `OdhDashboardConfig`).
 
-- Documentation: [Configuring Feature Store](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/working_with_machine_learning_features/configuring_feature_store).
+- Documentation: [Set up Feature Store](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-set_up_feature_store).
 
 ### MLflow
 
@@ -363,15 +363,18 @@ Each project is an MLflow workspace. From a workbench, `pip install "mlflow[kube
 
 ### Agentic AI
 
-`agentic.enabled` turns on, in one flag, what RHOAI 3.5 ships for MCP and agents. Most of it is **Developer Preview** (not supported in any way) and the rest **Technology Preview**, so it is on for demo clusters; set it to `false` for anything else.
+`agentic.enabled` turns on, in one flag, what RHOAI 3.6 ships for MCP and agents. Most of it is **Developer Preview** (not supported in any way) or **Technology Preview**; only the MCP lifecycle operator is GA. It is on for demo clusters; set it to `false` for anything else.
 
-| What | Where | Support in 3.5 |
+| What | Where | Support in 3.6 |
 |---|---|---|
 | Agents Catalog (AI hub → Agents), agent starter kits (LangGraph, CrewAI, LlamaIndex…) | `OdhDashboardConfig.agentsCatalog` | Developer Preview |
 | Save a Gen AI Studio playground as a named agent (model, parameters, MLflow prompts, RAG sources, MCP servers), stored in the project | `agentConfigManagement` | Developer Preview |
-| Agent Ops in Gen AI Studio, and the list of running agents deployed as OpenShell `Sandbox` CRs | `agentOps` | Developer Preview |
+| Agent Ops in Gen AI Studio, and the list of running agents deployed as OpenShell `Sandbox` CRs | `agentOps` | Technology Preview |
+| Deploy a playground configuration as an agent endpoint (needs the Red Hat build of Agent Sandbox operator) | `genAiAgentDeployment` | Developer Preview |
+| MCP servers from the MCP Registry in the Gen AI Studio playground | `genAiMcpRegistryServers` | Technology Preview |
 | Custom endpoints for AI assets (Gen AI Studio → AI asset endpoints → Create endpoint) | `aiAssetCustomEndpoints` | Technology Preview |
-| MCP lifecycle operator, MCP Catalog and Registry | `mcplifecycleoperator` Managed, `mcpCatalog`, `mcpRegistry` | Technology Preview (MCP) |
+| MCP lifecycle operator | `mcplifecycleoperator` Managed | GA (its MCP gateway integration is Technology Preview) |
+| MCP Catalog and Registry | `mcpCatalog`, `mcpRegistry` | Technology Preview |
 
 The agents work with `mlflow.enabled` (prompts) and `trustyai.enabled` (guardrails). Not included on purpose:
 
@@ -396,7 +399,7 @@ Several independent pieces collect metrics, and not all of them need OpenShift u
 
 `INSTALL_MONITORING=true` in `auto-install.sh` enables UWM, so llm-d and any `ServiceMonitor` in a user namespace work out of the box. Set it to `false` if you only need the platform dashboards and the GPU metrics.
 
-- **[Monitoring](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/monitoring_your_ai_systems/index)**: To ensure the transparency, fairness, and reliability of your data science models in OpenShift AI for *Bias* and *Data Drift*. Configure and set up TrustyAI for your project, and then perform the following checks:
+- **[Monitoring](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-configuring_trustyai)**: To ensure the transparency, fairness, and reliability of your data science models in OpenShift AI for *Bias* and *Data Drift*. Configure and set up TrustyAI for your project, and then perform the following checks:
   - **Bias**: Check for unfair patterns or biases in data and model predictions to ensure your model's decisions are unbiased.
   - **Data drift**: Detect changes in input data distributions over time by comparing the latest real-world data to the original training data. Comparing the data identifies shifts or deviations that could impact model performance, ensuring that the model remains accurate and reliable.
 
@@ -516,7 +519,7 @@ helm install langfuse langfuse/langfuse -n langfuse --create-namespace
 - [os-mlops manifests](https://github.com/mamurak/os-mlops/tree/main/manifests/odh)
 - [RHOAI supported configs](https://access.redhat.com/articles/rhoai-supported-configs)
 - Getting started: [Getting started with Red Hat OpenShift AI](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.4/html/getting_started_with_red_hat_openshift_ai_self-managed)
-- Monitoring: [Monitoring your AI systems](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/monitoring_your_ai_systems/index)
+- Monitoring: [Prepare cluster infrastructure for model monitoring](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-configuring_trustyai)
 - DS Pipelines: [Working with AI pipelines](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.4/html/working_with_ai_pipelines)
 
 ### Study sources
