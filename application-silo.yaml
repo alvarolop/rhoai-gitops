@@ -33,7 +33,7 @@ spec:
             enabled: false
     # Routes and ConsoleLink
     - repoURL: https://github.com/alvarolop/rhoai-gitops.git
-      targetRevision: main
+      targetRevision: "3.5"
       path: addons/silo
       helm:
         values: |

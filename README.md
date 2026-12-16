@@ -5,6 +5,9 @@
 
 Red Hat OpenShift AI (RHOAI) is OpenShift’s enterprise AI/MLOps platform for the full model lifecycle—train, serve, monitor, and govern. This repo is my playground to deploy and try its main features.
 
+> [!NOTE]
+> Branch `3.5` keeps the repo as it was for **RHOAI 3.5**: the operator Subscription is pinned to channel `stable-3.5` and the Argo CD Applications of this repo use `targetRevision: "3.5"`. Apply the `application-*.yaml` files from this branch to install 3.5. Branch `main` follows the latest 3.x release (`stable-3.x`).
+
 ## Table of contents
 
 1. [Red Hat OpenShift AI](#red-hat-openshift-ai)

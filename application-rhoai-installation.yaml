@@ -12,7 +12,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/alvarolop/rhoai-gitops.git
-    targetRevision: main
+    targetRevision: "3.5"
     path: rhoai-installation-chart
     helm:
       values: |

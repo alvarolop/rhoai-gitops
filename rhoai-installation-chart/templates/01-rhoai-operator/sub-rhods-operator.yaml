@@ -9,6 +9,6 @@ metadata:
 spec:
   name: rhods-operator
   installPlanApproval: Automatic
-  channel: stable-3.x 
+  channel: stable-3.5
   source: redhat-operators
   sourceNamespace: openshift-marketplace

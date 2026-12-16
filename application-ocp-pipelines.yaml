@@ -13,7 +13,7 @@ spec:
   source:
     path: addons/ocp-pipelines
     repoURL: https://github.com/alvarolop/rhoai-gitops.git
-    targetRevision: main
+    targetRevision: "3.5"
   syncPolicy:
     automated:
       prune: false

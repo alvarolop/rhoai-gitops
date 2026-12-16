@@ -15,7 +15,7 @@ spec:
     # path: rhoai-dependencies/variants/with-rhcl-grafana
     path: rhoai-dependencies
     repoURL: https://github.com/alvarolop/rhoai-gitops.git
-    targetRevision: main
+    targetRevision: "3.5"
     # kustomize:
     #   patches:
     #     - target:
