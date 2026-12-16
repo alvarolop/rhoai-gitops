@@ -1,0 +1,13 @@
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSAuthPolicy
+metadata:
+  name: use-case-1
+  namespace: models-as-a-service
+spec:
+  subjects:
+    users:
+      - system:serviceaccount:maas-use-cases:use-case-1
+  modelRefs:
+    - name: tinyllama-1b
+      namespace: models-as-a-service

@@ -1,0 +1,25 @@
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSSubscription
+metadata:
+  name: use-case-3
+  namespace: models-as-a-service
+  annotations:
+    openshift.io/display-name: "Use case 3: both models, small quota"
+spec:
+  # Only this ServiceAccount can create API keys bound to this subscription
+  owner:
+    users:
+      - system:serviceaccount:maas-use-cases:use-case-3
+  priority: 30
+  modelRefs:
+    - name: tinyllama-1b
+      namespace: models-as-a-service
+      tokenRateLimits:
+        - limit: 3000
+          window: 10m
+    - name: facebook-opt-125m-simulated
+      namespace: models-as-a-service
+      tokenRateLimits:
+        - limit: 3000
+          window: 10m

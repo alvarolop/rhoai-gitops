@@ -1,0 +1,6 @@
+---
+# Identities of the applications that consume MaaS: one ServiceAccount per use case
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: maas-use-cases

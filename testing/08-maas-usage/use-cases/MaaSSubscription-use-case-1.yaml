@@ -1,0 +1,20 @@
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSSubscription
+metadata:
+  name: use-case-1
+  namespace: models-as-a-service
+  annotations:
+    openshift.io/display-name: "Use case 1: chat assistant on TinyLlama"
+spec:
+  # Only this ServiceAccount can create API keys bound to this subscription
+  owner:
+    users:
+      - system:serviceaccount:maas-use-cases:use-case-1
+  priority: 10
+  modelRefs:
+    - name: tinyllama-1b
+      namespace: models-as-a-service
+      tokenRateLimits:
+        - limit: 20000
+          window: 1h

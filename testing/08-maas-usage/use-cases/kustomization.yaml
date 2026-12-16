@@ -1,0 +1,16 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Three applications with their own identity, quota and models. Apply with: oc apply -k testing/08-maas-usage/use-cases
+resources:
+  - ns-maas-use-cases.yaml
+  - sa-use-case-1.yaml
+  - sa-use-case-2.yaml
+  - sa-use-case-3.yaml
+  - MaaSSubscription-use-case-1.yaml
+  - MaaSSubscription-use-case-2.yaml
+  - MaaSSubscription-use-case-3.yaml
+  - MaaSAuthPolicy-use-case-1.yaml
+  - MaaSAuthPolicy-use-case-2.yaml
+  - MaaSAuthPolicy-use-case-3.yaml
