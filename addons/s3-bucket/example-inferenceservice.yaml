@@ -18,8 +18,8 @@ metadata:
     # This helps the dashboard show the model-to-connection relationship
     opendatahub.io/connection-path: 'models/pytorch-model/v1'
 
-    # Deployment mode: ModelMesh or RawDeployment
-    serving.kserve.io/deploymentMode: ModelMesh
+    # Deployment mode: Standard (KServe raw deployment; ModelMesh was removed in RHOAI 3.0)
+    serving.kserve.io/deploymentMode: Standard
 
     # Other common annotations
     serving.kserve.io/enable-prometheus-scraping: 'true'
@@ -62,7 +62,7 @@ stringData:
   AWS_DEFAULT_REGION: "us-east-1"
 
 ---
-# Example: InferenceService with RawDeployment (Single Model Server)
+# Example: InferenceService for vLLM (Standard deployment)
 
 apiVersion: serving.kserve.io/v1beta1
 kind: InferenceService
@@ -74,7 +74,7 @@ metadata:
   annotations:
     opendatahub.io/connections: 'model-storage-connection'
     opendatahub.io/connection-path: 'llm-models/mistral-7b'
-    serving.kserve.io/deploymentMode: RawDeployment
+    serving.kserve.io/deploymentMode: Standard
     serving.kserve.io/enable-prometheus-scraping: 'true'
 spec:
   predictor:

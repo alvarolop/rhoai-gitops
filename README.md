@@ -48,23 +48,24 @@ The following diagram depicts the general architecture of a RHOAI deployment, in
 
 ### DataScienceCluster components
 
-This repo configures `DataScienceCluster` in `rhoai-installation-chart/templates/02-rhoai-configuration/DataScienceCluster.yaml`:
+This repo configures the `DataScienceCluster` (API `v3`) in `rhoai-installation-chart/templates/02-rhoai-configuration/DataScienceCluster.yaml`:
 
 | Component | Purpose | Default in this repo |
 |-----------|---------|----------------------|
-| dashboard | RHOAI dashboard | Managed |
+| dashboard.standard | RHOAI dashboard. `dashboard.maasPortal` (MaaS consumer portal) is kept `Removed` | Managed |
 | workbenches | Notebook/IDE workbenches (`rhods-notebooks`) | Managed |
 | aipipelines | Kubeflow Pipelines + embedded Argo Workflows | Managed |
 | kserve | Model serving (KServe RawDeployment, NIM) | Managed |
-| aigateway | AI Gateway with the Models-as-a-Service (MaaS) controller. It replaces the deprecated `kserve.modelsAsService` | Managed if `modelsAsService.enabled` |
+| aigateway | AI Gateway with the Models-as-a-Service (MaaS) controller (`aigateway.modelsAsAService`). It replaces `kserve.modelsAsService`, gone from the v3 API | Managed if `modelsAsService.enabled` |
 | ray | Distributed Ray workloads | Managed |
-| trainingoperator | Distributed training (PyTorch, TensorFlow, MPI) | Managed |
+| trainer | Kubeflow Trainer v2 (`TrainJob`). It replaces `trainingoperator`, which is gone from the v3 API | Managed |
 | kueue | Queues for distributed workloads (operator installed separately) | Unmanaged if `distributedWorkloads.enabled` |
-| modelregistry | Central model catalog (`rhoai-model-registries`) | Managed if `modelRegistry.enabled` |
+| aiHub | Model registries and the AI hub catalog (`rhoai-model-registries`). Formerly `modelregistry` | Managed if `modelRegistry.enabled` |
 | trustyai | Bias, drift, guardrails, LM-Eval | Managed if `trustyai.enabled` |
-| feastoperator | Feast feature store | Managed if `featureStore.enabled` |
+| data.featureStore | Feast feature store. Formerly `feastoperator` | Managed if `featureStore.enabled` |
+| data.dataRegistry | Data Registry: register and discover data assets in AI hub > Data (new in 3.6) | Managed if `dataRegistry.enabled` |
 | mlflowoperator | MLflow tracking | Managed if `mlflow.enabled` |
-| ogx | OGX (formerly Llama Stack) RAG/agent APIs. `llamastackoperator` is deprecated and kept `Removed` | Managed if `ogx.enabled`; the Gen AI Studio playground needs it |
+| ogx | OGX (formerly Llama Stack) RAG/agent APIs. `llamastackoperator` is gone from the v3 API | Managed if `ogx.enabled`; the Gen AI Studio playground needs it |
 | mcplifecycleoperator | Deploys the MCP servers of the dashboard's MCP Catalog and Registry | Managed if `agentic.enabled` |
 
 ### Chart layout

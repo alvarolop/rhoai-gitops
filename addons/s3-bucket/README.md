@@ -41,7 +41,7 @@ stringData:
 
 ## Using Connections with InferenceService
 
-When deploying models with KServe/ModelMesh, reference the connection in your InferenceService:
+When deploying models with KServe, reference the connection in your InferenceService:
 
 ```yaml
 apiVersion: serving.kserve.io/v1beta1
@@ -54,7 +54,7 @@ metadata:
     # Optional: Specify path within bucket
     opendatahub.io/connection-path: 'models/my-model/v1'
     # Deployment mode
-    serving.kserve.io/deploymentMode: ModelMesh
+    serving.kserve.io/deploymentMode: Standard
 spec:
   predictor:
     model:
