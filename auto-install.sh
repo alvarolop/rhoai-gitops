@@ -21,7 +21,7 @@ INSTALL_NIM=true  # NVIDIA NIM platform: rhoai-nim-models project, queues and cl
 CREATE_RHOAI_ENV=true
 AWS_GPU_INSTANCE=g6.2xlarge
 AWS_DEFAULT_REGION=eu-central-1
-AMI_ID=ami-014a03ff724b65ca6
+AMI_ID=""  # Empty: the AMI of the cluster's worker MachineSets (the RHCOS image of this OCP version)
 
 # Define the required memory
 REQUIRED_MEMORY_Gi="70"
@@ -123,6 +123,7 @@ if [[ "$CREATE_GPU_MACHINESETS" =~ ^([Tt]rue|[Yy]es|[1])$ ]]; then
     REPLICAS_B=$(( (GPU_NODE_COUNT + 1) / 3 ))
     REPLICAS_C=$(( GPU_NODE_COUNT / 3 ))
 
+    AMI_ID=${AMI_ID:-$(oc get machineset -n openshift-machine-api -o jsonpath='{.items[0].spec.template.spec.providerSpec.value.ami.id}')}
     echo "🎯 Adding $GPU_NODE_COUNT GPU node(s) to the cluster (AZ a: $REPLICAS_A, b: $REPLICAS_B, c: $REPLICAS_C)"
 
     oc process -f addons/ocp-nodes/MachineSet-gpu-worker.yaml \
