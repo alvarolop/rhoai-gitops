@@ -12,6 +12,16 @@ spec:
   name: rhcl-operator
   source: redhat-operators
   sourceNamespace: openshift-marketplace
+  # The CSV default (300Mi) is too small for this cluster: the operator reaches ~285Mi at startup, misses its
+  # health probes and loops in CrashLoopBackOff. Also the documented fix for the RHCL 1.5 memory known issue.
+  config:
+    resources:
+      requests:
+        cpu: 200m
+        memory: 256Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
   # # In disconnected environment, we need to set the related image for the wasm-shim
   # config:
   #   env:
