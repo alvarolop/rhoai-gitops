@@ -82,7 +82,7 @@ spec:
     mcpRegistry: {{ .Values.agentic.enabled }}  # MCP Registry tab in the MCP Servers page
     # New in 3.6, flags the console tour asks for. Enabled to try them out.
     skillRegistry: true
-    dataRegistry: true
+    dataRegistry: {{ .Values.dataRegistry.enabled }}  # AI hub > Data, needs data.dataRegistry in the DSC
     dataConnectHub: true
     genAiMcpRegistryServers: {{ .Values.agentic.enabled }}  # MCP servers in the Gen AI Studio playground
     genAiAgentDeployment: {{ .Values.agentic.enabled }}  # Deploy playground configurations as agent endpoints

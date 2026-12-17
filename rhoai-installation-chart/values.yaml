@@ -137,6 +137,10 @@ evalHub:
     password: SecurePassword123  # Change for production
     storageSize: 10Gi
 
+# Data Registry (new component in 3.6, data.dataRegistry in the DSC): register and discover data assets from AI hub > Data
+dataRegistry:
+  enabled: false
+
 # Feast: each enabled example creates a FeatureStore (see the README)
 featureStore:
   enabled: true

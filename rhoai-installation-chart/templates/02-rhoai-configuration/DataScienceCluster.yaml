@@ -30,7 +30,7 @@ spec:
       featureStore:
         managementState: {{ if .Values.featureStore.enabled }}Managed{{ else }}Removed{{ end }}
       dataRegistry:
-        managementState: Removed
+        managementState: {{ if .Values.dataRegistry.enabled }}Managed{{ else }}Removed{{ end }}
     # Models-as-a-Service (MaaS) lives in the AI Gateway component since RHOAI 3.5. It no longer needs KServe.
     aigateway:
       managementState: {{ if .Values.modelsAsService.enabled }}Managed{{ else }}Removed{{ end }}
