@@ -1,0 +1,15 @@
+---
+# Who can use the RHOAI dashboard and who administers it. The operator creates this singleton with these same defaults; it
+# replaces groupsConfig of the OdhDashboardConfig, which the dashboard ignores.
+apiVersion: services.platform.opendatahub.io/v1alpha1
+kind: Auth
+metadata:
+  name: auth
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  adminGroups:
+  - rhods-admins
+  allowedGroups:
+  - system:authenticated
