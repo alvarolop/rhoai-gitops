@@ -35,7 +35,6 @@ spec:
     - reasoning-v1
     - instruction-following-v1
     - coding-v1
-    - long-context-v1
     - toxicity-and-ethical-principles
     - model-validation
   # otel:
