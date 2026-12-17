@@ -14,3 +14,11 @@ spec:
   name: sandboxed-containers-operator
   source: redhat-operators
   sourceNamespace: openshift-marketplace
+  # The CSV limit (256Mi) OOMKills the controller on a cluster with RHOAI: it caches every Secret and ConfigMap
+  config:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        memory: 1Gi
