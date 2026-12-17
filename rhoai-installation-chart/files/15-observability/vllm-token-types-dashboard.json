@@ -1,0 +1,456 @@
+{
+  "display": {
+    "name": "Alvaro - vLLM tokens by type (cache)",
+    "description": "Input tokens served from the vLLM prefix (KV) cache, new input tokens and output tokens, per model, from the vLLM Prometheus metrics. Not per subscription: see the MaaS usage (logs) dashboard for that."
+  },
+  "duration": "1h",
+  "refreshInterval": null,
+  "variables": [
+    {
+      "kind": "ListVariable",
+      "spec": {
+        "name": "namespace",
+        "display": {
+          "name": "Namespace",
+          "hidden": false
+        },
+        "allowAllValue": true,
+        "allowMultiple": true,
+        "customAllValue": ".*",
+        "defaultValue": "$__all",
+        "plugin": {
+          "kind": "PrometheusLabelValuesVariable",
+          "spec": {
+            "datasource": {
+              "kind": "PrometheusDatasource",
+              "name": "cluster-prometheus-datasource"
+            },
+            "labelName": "namespace",
+            "matchers": [
+              "vllm:prompt_tokens_total"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "kind": "ListVariable",
+      "spec": {
+        "name": "model",
+        "display": {
+          "name": "Model",
+          "hidden": false
+        },
+        "allowAllValue": true,
+        "allowMultiple": true,
+        "customAllValue": ".*",
+        "defaultValue": "$__all",
+        "plugin": {
+          "kind": "PrometheusLabelValuesVariable",
+          "spec": {
+            "datasource": {
+              "kind": "PrometheusDatasource",
+              "name": "cluster-prometheus-datasource"
+            },
+            "labelName": "model_name",
+            "matchers": [
+              "vllm:prompt_tokens_total{namespace=~\"$namespace\"}"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "panels": {
+    "cachedInput": {
+      "kind": "Panel",
+      "spec": {
+        "display": {
+          "name": "Cached input tokens",
+          "description": "Prompt tokens served from the prefix (KV) cache: the cheap input in frontier pricing."
+        },
+        "plugin": {
+          "kind": "StatChart",
+          "spec": {
+            "calculation": "last",
+            "format": {
+              "unit": "decimal",
+              "shortValues": true
+            }
+          }
+        },
+        "queries": [
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "PrometheusTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "PrometheusDatasource",
+                    "name": "cluster-prometheus-datasource"
+                  },
+                  "query": "round(sum((sum by (namespace, model_name) (increase(vllm:prompt_tokens_cached_total{namespace=~\"$namespace\", model_name=~\"$model\"}[$__range])) or sum by (namespace, model_name) (increase(vllm:prompt_tokens_total{namespace=~\"$namespace\", model_name=~\"$model\"}[$__range])) * 0)) or vector(0))"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "newInput": {
+      "kind": "Panel",
+      "spec": {
+        "display": {
+          "name": "New input tokens",
+          "description": "Prompt tokens computed from scratch (prompt minus cached)."
+        },
+        "plugin": {
+          "kind": "StatChart",
+          "spec": {
+            "calculation": "last",
+            "format": {
+              "unit": "decimal",
+              "shortValues": true
+            }
+          }
+        },
+        "queries": [
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "PrometheusTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "PrometheusDatasource",
+                    "name": "cluster-prometheus-datasource"
+                  },
+                  "query": "round(sum((sum by (namespace, model_name) (increase(vllm:prompt_tokens_total{namespace=~\"$namespace\", model_name=~\"$model\"}[$__range])) - (sum by (namespace, model_name) (increase(vllm:prompt_tokens_cached_total{namespace=~\"$namespace\", model_name=~\"$model\"}[$__range])) or sum by (namespace, model_name) (increase(vllm:prompt_tokens_total{namespace=~\"$namespace\", model_name=~\"$model\"}[$__range])) * 0))) or vector(0))"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "output": {
+      "kind": "Panel",
+      "spec": {
+        "display": {
+          "name": "Output tokens",
+          "description": "Generated (completion) tokens."
+        },
+        "plugin": {
+          "kind": "StatChart",
+          "spec": {
+            "calculation": "last",
+            "format": {
+              "unit": "decimal",
+              "shortValues": true
+            }
+          }
+        },
+        "queries": [
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "PrometheusTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "PrometheusDatasource",
+                    "name": "cluster-prometheus-datasource"
+                  },
+                  "query": "round(sum(sum by (namespace, model_name) (increase(vllm:generation_tokens_total{namespace=~\"$namespace\", model_name=~\"$model\"}[$__range]))) or vector(0))"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "hitRate": {
+      "kind": "Panel",
+      "spec": {
+        "display": {
+          "name": "Prompt cache hit rate",
+          "description": "Cached input tokens over all input tokens in the range."
+        },
+        "plugin": {
+          "kind": "StatChart",
+          "spec": {
+            "calculation": "last",
+            "format": {
+              "unit": "percent-decimal",
+              "shortValues": true
+            }
+          }
+        },
+        "queries": [
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "PrometheusTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "PrometheusDatasource",
+                    "name": "cluster-prometheus-datasource"
+                  },
+                  "query": "sum((sum by (namespace, model_name) (increase(vllm:prompt_tokens_cached_total{namespace=~\"$namespace\", model_name=~\"$model\"}[$__range])) or sum by (namespace, model_name) (increase(vllm:prompt_tokens_total{namespace=~\"$namespace\", model_name=~\"$model\"}[$__range])) * 0)) / sum(sum by (namespace, model_name) (increase(vllm:prompt_tokens_total{namespace=~\"$namespace\", model_name=~\"$model\"}[$__range])))"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "overTime": {
+      "kind": "Panel",
+      "spec": {
+        "display": {
+          "name": "Tokens per 5 min, by type",
+          "description": "All selected models, stacked: cached input, new input and output."
+        },
+        "plugin": {
+          "kind": "TimeSeriesChart",
+          "spec": {
+            "legend": {
+              "mode": "table",
+              "position": "bottom",
+              "values": [
+                "sum"
+              ]
+            },
+            "visual": {
+              "display": "line",
+              "lineWidth": 2,
+              "areaOpacity": 0.4,
+              "connectNulls": false,
+              "stack": "all"
+            },
+            "yAxis": {
+              "format": {
+                "unit": "decimal"
+              },
+              "min": 0
+            }
+          }
+        },
+        "queries": [
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "PrometheusTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "PrometheusDatasource",
+                    "name": "cluster-prometheus-datasource"
+                  },
+                  "query": "sum((sum by (namespace, model_name) (increase(vllm:prompt_tokens_cached_total{namespace=~\"$namespace\", model_name=~\"$model\"}[5m])) or sum by (namespace, model_name) (increase(vllm:prompt_tokens_total{namespace=~\"$namespace\", model_name=~\"$model\"}[5m])) * 0))",
+                  "seriesNameFormat": "Cached input"
+                }
+              }
+            }
+          },
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "PrometheusTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "PrometheusDatasource",
+                    "name": "cluster-prometheus-datasource"
+                  },
+                  "query": "sum((sum by (namespace, model_name) (increase(vllm:prompt_tokens_total{namespace=~\"$namespace\", model_name=~\"$model\"}[5m])) - (sum by (namespace, model_name) (increase(vllm:prompt_tokens_cached_total{namespace=~\"$namespace\", model_name=~\"$model\"}[5m])) or sum by (namespace, model_name) (increase(vllm:prompt_tokens_total{namespace=~\"$namespace\", model_name=~\"$model\"}[5m])) * 0)))",
+                  "seriesNameFormat": "New input"
+                }
+              }
+            }
+          },
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "PrometheusTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "PrometheusDatasource",
+                    "name": "cluster-prometheus-datasource"
+                  },
+                  "query": "sum(sum by (namespace, model_name) (increase(vllm:generation_tokens_total{namespace=~\"$namespace\", model_name=~\"$model\"}[5m])))",
+                  "seriesNameFormat": "Output"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "byModel": {
+      "kind": "Panel",
+      "spec": {
+        "display": {
+          "name": "Tokens by model and type",
+          "description": "Sums over the selected range. vLLM metrics: no subscription or API key, so they do not join the MaaS usage logs."
+        },
+        "plugin": {
+          "kind": "Table",
+          "spec": {
+            "columnSettings": [
+              {
+                "name": "timestamp",
+                "hide": true
+              },
+              {
+                "name": "namespace",
+                "header": "Namespace"
+              },
+              {
+                "name": "model_name",
+                "header": "Model"
+              },
+              {
+                "name": "value #1",
+                "header": "Cached input"
+              },
+              {
+                "name": "value #2",
+                "header": "New input"
+              },
+              {
+                "name": "value #3",
+                "header": "Output"
+              }
+            ],
+            "transforms": [
+              {
+                "kind": "MergeSeries",
+                "spec": {}
+              }
+            ]
+          }
+        },
+        "queries": [
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "PrometheusTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "PrometheusDatasource",
+                    "name": "cluster-prometheus-datasource"
+                  },
+                  "query": "round((sum by (namespace, model_name) (increase(vllm:prompt_tokens_cached_total{namespace=~\"$namespace\", model_name=~\"$model\"}[$__range])) or sum by (namespace, model_name) (increase(vllm:prompt_tokens_total{namespace=~\"$namespace\", model_name=~\"$model\"}[$__range])) * 0))"
+                }
+              }
+            }
+          },
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "PrometheusTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "PrometheusDatasource",
+                    "name": "cluster-prometheus-datasource"
+                  },
+                  "query": "round((sum by (namespace, model_name) (increase(vllm:prompt_tokens_total{namespace=~\"$namespace\", model_name=~\"$model\"}[$__range])) - (sum by (namespace, model_name) (increase(vllm:prompt_tokens_cached_total{namespace=~\"$namespace\", model_name=~\"$model\"}[$__range])) or sum by (namespace, model_name) (increase(vllm:prompt_tokens_total{namespace=~\"$namespace\", model_name=~\"$model\"}[$__range])) * 0)))"
+                }
+              }
+            }
+          },
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "PrometheusTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "PrometheusDatasource",
+                    "name": "cluster-prometheus-datasource"
+                  },
+                  "query": "round(sum by (namespace, model_name) (increase(vllm:generation_tokens_total{namespace=~\"$namespace\", model_name=~\"$model\"}[$__range])))"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "layouts": [
+    {
+      "kind": "Grid",
+      "spec": {
+        "display": {
+          "title": "Overview",
+          "collapse": {
+            "open": true
+          }
+        },
+        "items": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 4,
+            "content": {
+              "$ref": "#/spec/panels/cachedInput"
+            }
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 4,
+            "content": {
+              "$ref": "#/spec/panels/newInput"
+            }
+          },
+          {
+            "x": 12,
+            "y": 0,
+            "width": 6,
+            "height": 4,
+            "content": {
+              "$ref": "#/spec/panels/output"
+            }
+          },
+          {
+            "x": 18,
+            "y": 0,
+            "width": 6,
+            "height": 4,
+            "content": {
+              "$ref": "#/spec/panels/hitRate"
+            }
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "width": 24,
+            "height": 9,
+            "content": {
+              "$ref": "#/spec/panels/overTime"
+            }
+          },
+          {
+            "x": 0,
+            "y": 13,
+            "width": 24,
+            "height": 8,
+            "content": {
+              "$ref": "#/spec/panels/byModel"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

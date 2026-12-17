@@ -1,0 +1,15 @@
+---
+# Perses dashboard (console Observe > Dashboards, project redhat-ods-monitoring): cached input, new input and output tokens
+# per model from the vLLM metrics, the split frontier providers price separately. The MaaS usage logs have no cached-token
+# field in 3.6, so this one is per model only and cannot be joined with subscriptions or API keys.
+apiVersion: perses.dev/v1alpha2
+kind: PersesDashboard
+metadata:
+  name: alvaro-vllm-token-types
+  namespace: redhat-ods-monitoring
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  config:
+{{- .Files.Get "files/15-observability/vllm-token-types-dashboard.json" | nindent 4 }}
