@@ -25,7 +25,7 @@ resources:
 
   # Support Cluster Observability Operator for MaaS (Perses)
   - ../../operator-coo
-  # Perses dashboards in the console (UIPlugin, datasource, dashboards of llm-d, MaaS and RHCL)
+  # Perses in the console (UIPlugin and the Thanos datasource; the dashboards live in the chart)
   - ../../perses
   # Tempo backs the DSCI traces (playground tracing, genAiTracing). MLflow tracing is separate and needs no Tempo
   - ../../operator-tempo

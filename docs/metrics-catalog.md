@@ -13,7 +13,7 @@ The same metric can live in two Prometheus stacks, sometimes under a different n
 | What | Platform Prometheus (`openshift-monitoring/k8s`) and user workload monitoring (`openshift-user-workload-monitoring/user-workload`), joined by one Thanos | `MonitoringStack` `data-science-monitoringstack` of the Cluster Observability Operator, fed by the OpenTelemetry collector `data-science-collector` |
 | Query endpoint | `https://thanos-querier-openshift-monitoring.<apps>/api/v1/query` | `https://data-science-thanos-querier-route-redhat-ods-monitoring.<apps>/api/v1/query` |
 | Scrapes | Every `ServiceMonitor` and `PodMonitor`. Platform namespaces (label `openshift.io/cluster-monitoring=true`, such as `kuadrant-system`) go to the platform Prometheus, and the rest go to UWM | Only monitors labelled `monitoring.opendatahub.io/scrape=true`, through the collector's target allocator |
-| Who reads it | OpenShift console > Observe; the Grafana of this repo; the Perses dashboards of `rhoai-dependencies/perses` (`thanos-querier-datasource`) | RHOAI dashboard > Observe & monitor (Cluster, Models, **Usage**, LLM Traffic, Performance, Utilization), through `data-science-prometheus-datasource` |
+| Who reads it | OpenShift console > Observe; the Grafana of this repo; the Perses dashboards of `15-observability` (`thanos-querier-datasource`) | RHOAI dashboard > Observe & monitor (Cluster, Models, **Usage**, LLM Traffic, Performance, Utilization), through `data-science-prometheus-datasource` |
 | Retention | 24 h in this repo (`cluster-monitoring-config`) | 5 Gi PVC |
 
 What changes when a series goes through B:
@@ -207,10 +207,7 @@ The `ClusterPolicy` of the GPU Operator creates the DCGM exporter on each GPU no
 | RHOAI > **Models**, **LLM Traffic**, **Performance**, **Utilization** (`dashboard-1-*`, `dashboard-2-*`, `dashboard-3-llm-d-*`, `dashboard-4-*`) | B | `kserve_vllm:*`, `istio_*` |
 | OpenShift console > Observe > Dashboards > **Alvaro - MaaS consumption** (`15-observability/cm-maas-consumption-dashboard.yaml`) | A | `authorized_hits`, `authorized_calls`, `limited_calls`, `vllm:*` (prompt, generated and cached tokens) |
 | OpenShift console > Observe > Dashboards > *AI / Model Serving / LLMs / ...* (shipped by RHOAI) | A | `vllm:*`, `llm_d_epp_*`, `istio_*` per model |
-| Perses `perses-dashboards/maas-*` of this repo | A | `authorized_hits`, `authorized_calls`, `limited_calls`, `limitador_up`, `auth_server_authconfig_*`, `istio_*`, `vllm:*` |
-| Perses `perses-dashboards/llm-d-*` of this repo | A | `vllm:*` and the EPP metrics |
-| Perses `perses-dashboards/rhcl-*` (Connectivity Link) | A | `istio_requests_total`, `istio_request_duration_milliseconds_*`, `kuadrant_dnshealthcheckprobe_healthy_status` |
-| Grafana of this repo (`11-maas/4-grafana`, `10-llm-d/grafana`) | A | same as the Perses ones |
+| Grafana of this repo (`11-maas/4-grafana`, `10-llm-d/grafana`) | A | `authorized_hits`, `authorized_calls`, `limited_calls`, `limitador_up`, `auth_server_authconfig_*`, `istio_*`, `vllm:*` and the EPP metrics |
 | OpenShift console > Observe > Dashboards > NVIDIA DCGM | A | `DCGM_*` |
 
 ## 7. Repeating the inventory

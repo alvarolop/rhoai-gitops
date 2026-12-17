@@ -2,23 +2,13 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-# Perses dashboards in the OpenShift console (Observe > Dashboards (Perses)). Requires operator-coo (COO >= 1.5).
+# Perses in the OpenShift console (Observe > Dashboards (Perses)). Requires operator-coo (COO >= 1.5).
+# No dashboards here: the ones this repo keeps are in rhoai-installation-chart/templates/15-observability.
 resources:
-  - ns-perses-dashboards.yaml
-  - sa-perses-thanos-querier.yaml
-  - crb-perses-thanos-querier.yaml
-  - Secret-thanos-querier-datasource-secret.yaml
-  - UIPlugin.yaml
-  - PersesGlobalDatasource-thanos-querier-datasource.yaml
-  - rb-dashboards-viewer.yaml
-  - dashboards/PersesDashboard-llm-d-diagnostic-drilldown.yaml
-  - dashboards/PersesDashboard-llm-d-failure-saturation.yaml
-  - dashboards/PersesDashboard-llm-d-kv-cache.yaml
-  - dashboards/PersesDashboard-llm-d-pd-coordinator.yaml
-  - dashboards/PersesDashboard-llm-d-vllm-overview.yaml
-  - dashboards/PersesDashboard-maas-ai-engineer.yaml
-  - dashboards/PersesDashboard-maas-platform-admin.yaml
-  - dashboards/PersesDashboard-rhcl-app-developer.yaml
-  - dashboards/PersesDashboard-rhcl-business-user.yaml
-  - dashboards/PersesDashboard-rhcl-dns-operator.yaml
-  - dashboards/PersesDashboard-rhcl-platform-engineer.yaml
+  # 01: the monitoring UIPlugin, which creates the Perses server and the console menu
+  - 01-enable/UIPlugin.yaml
+  # 02: default datasource (OpenShift Thanos Querier) and the ServiceAccount token it queries with
+  - 02-configuration/sa-perses-thanos-querier.yaml
+  - 02-configuration/crb-perses-thanos-querier.yaml
+  - 02-configuration/Secret-thanos-querier-datasource-secret.yaml
+  - 02-configuration/PersesGlobalDatasource-thanos-querier-datasource.yaml
