@@ -1,0 +1,16 @@
+---
+# Red Hat build of Agent Sandbox: the Sandbox CRD that OpenShell and the agents of rhoai-agentic create.
+# stable = 1.0.0; the OpenShell guides validated 0.9.0 (channel preview-0.9).
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: agent-sandbox-operator
+  namespace: agent-sandbox-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  channel: stable
+  installPlanApproval: Automatic
+  name: agent-sandbox-operator
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace

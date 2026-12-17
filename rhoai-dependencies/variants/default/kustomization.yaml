@@ -38,3 +38,6 @@ resources:
   # LokiStack for the MaaS usage logs of RHOAI 3.6 (usage dashboards)
   - ../../operator-loki
 
+
+  # Agent Sandbox: Sandbox CRD for OpenShell and the agents of rhoai-agentic
+  - ../../operator-agent-sandbox

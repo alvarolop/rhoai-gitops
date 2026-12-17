@@ -1,0 +1,11 @@
+---
+# AllNamespaces is the only install mode the operator supports
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: agent-sandbox-system
+  namespace: agent-sandbox-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  upgradeStrategy: Default
