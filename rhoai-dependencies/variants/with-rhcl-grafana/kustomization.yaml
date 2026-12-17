@@ -21,9 +21,6 @@ resources:
   # Required for GPUaaS
   - ../../operator-kueue
 
-  # Support for authentication of server models
-  # - ../../operator-authorino
-
   # Support for Training jobs scheduling
   - ../../operator-jobset
 

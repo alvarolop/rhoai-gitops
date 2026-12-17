@@ -257,7 +257,7 @@ The real multi-constraint goodput (all targets at once, per request) needs per-r
 | EPP latency much higher than vLLM latency | time lost in the scheduler or network | scheduler plugin duration, gateway latency |
 | Cache hit ratio near 0 on chat traffic | routing not cache-aware, or prompts differ | EPP scoring configuration |
 
-**Autoscaling signals.** If you autoscale (the platform ships WVA as Technology Preview, `kserve.wva`, and KEDA integration arrives in 3.6 EA), the signals are queue depth, in-flight requests and KV-cache pressure, ideally compared with the SLO, not GPU utilization.
+**Autoscaling signals.** If you autoscale (3.6 drops WVA, `kserve.wva`; this repo does not install KEDA), the signals are queue depth, in-flight requests and KV-cache pressure, ideally compared with the SLO, not GPU utilization.
 
 **Where to see it:** RHOAI dashboard → Observe & monitor (needs the Cluster Observability Operator and the `metrics` section of `DSCInitialization`): *Models*, *LLM Traffic*, *LLM Performance* and *LLM Utilization*, which read from the **platform Prometheus**. The Grafana dashboards of this repo (`10-llm-d`) read from the cluster one. **Observed today:** only the simulator serves, so the vLLM series are the small subset it emits (requests, KV cache, cache config); the full engine, latency and EPP picture appears when a real model such as `gpt-oss-20b` receives traffic.
 
@@ -376,7 +376,7 @@ Compared with what the community watches (section 1), for this stack:
 | Effective utilization, idle waste | **Partial** | derivable from allocation versus activity; estimated flops/bytes from vLLM help |
 | GPU to workload attribution | **To validate** | join by node; exporter pod labels not seen here |
 | Cost per token and per hour | **Missing natively** | OpenCost 1.121+ is the candidate; manual formulas as a fallback |
-| Autoscaling signals | **Partial** | WVA (Technology Preview) and KEDA (3.6 EA) use queue, in-flight and KV-cache signals |
+| Autoscaling signals | **Partial** | WVA is gone in 3.6 and KEDA is not installed here; the signals would be queue, in-flight and KV-cache |
 | Traces end to end | **Partial** | receiver and store exist (OTel collector, Tempo); instrumentation is the gap |
 | Output quality in production | **Partial** | EvalHub and MLflow in batch; Langfuse for traces and scores |
 | Guardrail metrics | **Partial** | NeMo OpenTelemetry support; confirm what is exposed |
