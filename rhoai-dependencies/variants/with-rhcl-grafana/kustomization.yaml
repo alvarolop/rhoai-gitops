@@ -42,3 +42,5 @@ resources:
 
   # Agent Sandbox: Sandbox CRD for OpenShell and the agents of rhoai-agentic
   - ../../operator-agent-sandbox
+  # OpenShift sandboxed containers: Kata runtime for agent sandboxes (the KataConfig lives elsewhere)
+  - ../../operator-osc

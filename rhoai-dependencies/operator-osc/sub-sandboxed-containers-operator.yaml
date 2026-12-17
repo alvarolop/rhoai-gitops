@@ -1,0 +1,16 @@
+---
+# OpenShift sandboxed containers (Kata). The operator alone changes no node: the KataConfig does (MachineConfig, worker reboots).
+# Rolling Stream operator: only the latest version is supported. stable = 1.14.
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: sandboxed-containers-operator
+  namespace: openshift-sandboxed-containers-operator
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  channel: stable
+  installPlanApproval: Automatic
+  name: sandboxed-containers-operator
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
