@@ -392,9 +392,9 @@ Several independent pieces collect metrics, and not all of them need OpenShift u
 
 | Source | Needs UWM? | Notes |
 |---|---|---|
-| RHOAI observability stack (`DSCInitialization.spec.monitoring`, `templates/11-maas/3-observability/`) | No | Own Prometheus, Alertmanager, Thanos querier, and OTel collector in `redhat-ods-monitoring` (traces are off, so no Tempo). Needs the COO and OpenTelemetry operators. It feeds the *Observe & monitor* dashboards. To include a user workload, label its pod template with `monitoring.opendatahub.io/scrape=true`. |
+| RHOAI observability stack (`DSCInitialization.spec.monitoring`, `templates/11-maas/3-observability/`) | No | Own Prometheus, Alertmanager, Thanos querier, OTel collector and Tempo in `redhat-ods-monitoring`. Needs the COO, Tempo and OpenTelemetry operators. It feeds the *Observe & monitor* dashboards. To include a user workload, label its pod template with `monitoring.opendatahub.io/scrape=true`. |
 | NVIDIA GPU Operator (DCGM exporter) | No, if the namespace is labelled | The `ClusterPolicy` creates the `ServiceMonitor` in `nvidia-gpu-operator`, which carries `openshift.io/cluster-monitoring: 'true'`, so the cluster Prometheus scrapes it. Without that label it would need UWM. The *Cluster* dashboard GPU charts depend on it. |
-| Operator namespaces (Kueue, RHCL, LWS, JobSet, NFD, COO, OTel) | No | Same `openshift.io/cluster-monitoring` label. |
+| Operator namespaces (Kueue, RHCL, LWS, JobSet, NFD, COO, Tempo, OTel) | No | Same `openshift.io/cluster-monitoring` label. |
 | llm-d (`LLMInferenceService`) | Yes (per the RHOAI 3.5 docs) | The controller creates a `PodMonitor` (vLLM) and a `ServiceMonitor` (scheduler) in the model namespace, and the docs list UWM as a prerequisite. |
 | TrustyAI bias/drift metrics (`TrustyAIService`) | Probably | Exposed through a `ServiceMonitor` in the user project and historically documented with UWM. Not verified for 3.5. This repo only enables the TrustyAI component (EvalHub, guardrails) and deploys no `TrustyAIService`. |
 
@@ -407,7 +407,7 @@ Several independent pieces collect metrics, and not all of them need OpenShift u
 - **[Safety](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.4/html-single/enabling_ai_safety_with_guardrails/index)**: To ensure that your machine-learning models are transparent, fair, and reliable. The TrustyAI Guardrails Orchestrator service is a tool to invoke detections on text generation inputs and outputs, as well as standalone detections.
 
 - **[Evaluation](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.4/html-single/evaluating_ai_systems/index)**: To ensure your OpenShift AI models for accuracy, relevance, and consistency. Evaluate your AI systems to generate an analysis of your model's ability by using the following TrustyAI tools:
-  - **LM-Eval** (deprecated in 3.6, hidden in the dashboard; use EvalHub): Use TrustyAI to monitor your LLM against a range of different evaluation tasks and to ensure the accuracy and quality of its output. Features such as summarization, language toxicity, and question-answering accuracy are assessed to inform and improve your model parameters.
+  - **LM-Eval** (deprecated in 3.6; use EvalHub): Use TrustyAI to monitor your LLM against a range of different evaluation tasks and to ensure the accuracy and quality of its output. Features such as summarization, language toxicity, and question-answering accuracy are assessed to inform and improve your model parameters.
   - **RAGAS**: Use Retrieval-Augmented Generation Assessment (RAGAS) with TrustyAI to measure and improve the quality of your RAG systems in OpenShift AI. RAGAS provides objective metrics that assess retrieval quality, answer relevance, and factual consistency.
   - **OGX (formerly Llama Stack)**: Use OGX components and providers with TrustyAI to evaluate and work with LLMs.
 

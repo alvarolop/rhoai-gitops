@@ -31,7 +31,7 @@ spec:
     disableKServeMetrics: false
     disableKServeRaw: false
     disableKueue: false  # Technology Preview - Kueue-enabled hardware profiles
-    disableLMEval: true  # Deprecated in 3.6 - use EvalHub instead
+    disableLMEval: false  # Despite the name, in 3.6 it shows the EvalHub evaluations (Develop & train → Evaluations)
     disableModelCatalog: false  # Technology Preview - Model catalog menu
     disableModelRegistry: {{ not .Values.modelRegistry.enabled }}  # Technology Preview - Model registry menu
     disableModelRegistrySecureDB: false  # Technology Preview - CA certificate section

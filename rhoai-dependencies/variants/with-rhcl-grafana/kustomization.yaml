@@ -31,6 +31,8 @@ resources:
   - ../../operator-coo
   # Perses dashboards in the console (UIPlugin, datasource, dashboards of llm-d, MaaS and RHCL)
   - ../../perses
+  # Tempo backs the DSCI traces (playground tracing, genAiTracing). MLflow tracing is separate and needs no Tempo
+  - ../../operator-tempo
   - ../../operator-otel
   # LokiStack for the MaaS usage logs of RHOAI 3.6 (usage dashboards)
   - ../../operator-loki

@@ -9,10 +9,10 @@ Checked against RHOAI 3.6 on 2026-12-17: the chart values, the rendered manifest
 | Service | Used by | Notes |
 |---|---|---|
 | **PostgreSQL 14+** (managed or an HA operator such as Crunchy) | MaaS, Model Registry, EvalHub, MLflow, Keycloak, Feature Store registry | One instance with a database per component is fine. Plan backups and TLS (`sslmode=require`) |
-| **S3-compatible object storage** (ODF/NooBaa, S4/Ceph RGW, AWS S3...) | MaaS usage logs (Loki), MLflow artifacts, Pipelines artifacts, model weights | Today: S4 in the cluster (`addons/s3-bucket`). The RHOAI usage-logs LokiStack accepts **only `type: s3`** (no Azure Blob or GCS) |
+| **S3-compatible object storage** (ODF/NooBaa, S4/Ceph RGW, AWS S3...) | MaaS usage logs (Loki), MLflow artifacts, Pipelines artifacts, model weights, Tempo traces | Today: S4 in the cluster (`addons/s3-bucket`). The RHOAI usage-logs LokiStack accepts **only `type: s3`** (no Azure Blob or GCS) |
 | **MySQL/MariaDB** | AI Pipelines (DSPA) | Pipelines do not take PostgreSQL |
 | **Redis** | Limitador (shared rate-limit counters) | Only needed when Limitador runs more than one replica |
-| **Block storage class** (`gp3-csi` here) | Prometheus, Loki ingesters, workbenches, the in-cluster databases | Zone-aware; a RWO volume does not move across zones |
+| **Block storage class** (`gp3-csi` here) | Prometheus, Loki ingesters, Tempo (pv), workbenches, the in-cluster databases | Zone-aware; a RWO volume does not move across zones |
 | **RWX storage class** (ODF CephFS, EFS...) | Shared model cache (`LocalModelNamespaceCache.pvcRef`), shared workbench data | Not used today |
 | **Container registry** | OCI model images (`oci://` model URIs), custom workbench and runtime images | Quay or the internal registry |
 
@@ -33,6 +33,7 @@ Checked against RHOAI 3.6 on 2026-12-17: the chart values, the rendered manifest
 | **AI Pipelines** (DSPA `rhoai-playground`) | Operator-deployed MariaDB (10Gi PVC) + external S3 | External **MySQL/MariaDB** (`spec.database.externalDB`) + **S3** (`spec.objectStorage.externalStorage`) | `rhoai-playground-env` Argo CD app (outside this chart) |
 | **Model serving** (KServe, llm-d, NIM) | Models from S3, OCI or Hugging Face (rhoai-serving repo) | **S3 or a container registry** reachable from every node; optional **RWX** PVC for the shared model cache. Replicas per model | rhoai-serving |
 | **Observability: metrics** (Prometheus of the DSCI) | 1 replica, 5Gi PVC, 90 days | `replicas: 2` and a bigger PVC (block); or export to an external store (`metrics.exporters`) | `templates/11-maas/3-observability/DSCInitialization.yaml` |
+| **Observability: traces** (Tempo) | `backend: pv` | `backend: s3` (or `gcs`) with a bucket | same DSCI |
 | **Kueue, hardware profiles, DRA, Kubeflow Trainer** | Configuration only | Nothing external | `templates/04-kueue`, `05-hardware-profiles`, `06-dra`, `13-training` |
 | **Workbenches** | One RWO PVC per workbench | Block storage (or RWX for shared data); back up the PVCs | Created per project |
 
