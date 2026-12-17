@@ -17,9 +17,6 @@ resources:
   - ../../operator-lws
   - ../../operator-rhcl/overlays/default
 
-  # Required for llm-d autoscaling
-  - ../../operator-cma
-
   # Required for GPUaaS
   - ../../operator-kueue
 
@@ -33,7 +30,6 @@ resources:
   - ../../operator-coo
   # Perses dashboards in the console (UIPlugin, datasource, dashboards of llm-d, MaaS and RHCL)
   - ../../perses
-  - ../../operator-tempo
   - ../../operator-otel
   # LokiStack for the MaaS usage logs of RHOAI 3.6 (usage dashboards)
   - ../../operator-loki
