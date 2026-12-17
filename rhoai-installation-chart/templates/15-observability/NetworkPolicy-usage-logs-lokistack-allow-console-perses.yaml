@@ -1,0 +1,31 @@
+{{- if and .Values.modelsAsService.enabled .Values.modelsAsService.usageLogs.enabled }}
+---
+# The console Perses (Observe > Dashboards) runs in openshift-cluster-observability-operator. The policies of the usage-logs
+# LokiStack only let in data-science-perses, so the console dashboards that read usage-logs-all timed out. Policies add up.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: usage-logs-lokistack-allow-console-perses
+  namespace: redhat-ods-monitoring
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: lokistack-gateway
+      app.kubernetes.io/instance: data-science-usage-logs-lokistack
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: openshift-cluster-observability-operator
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: perses
+              app.kubernetes.io/managed-by: perses-operator
+      ports:
+        - port: 8080
+          protocol: TCP
+{{- end }}
