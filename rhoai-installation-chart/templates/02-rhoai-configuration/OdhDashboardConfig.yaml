@@ -21,7 +21,8 @@ spec:
     disableCustomServingRuntimes: false
     disableFeatureStore: {{ not .Values.featureStore.enabled }}
     disableLLMd: {{ not .Values.llm_d.enabled }}
-    disableDistributedWorkloads: {{ not .Values.distributedWorkloads.enabled }}
+    # Hides Observe and monitor > Workload metrics, which is deprecated
+    disableDistributedWorkloads: true
     disableHome: false
     disableInfo: false
     disableISVBadges: false
