@@ -7,7 +7,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "-5"
 spec:
-  channel: stable-v1.0
+  channel: stable-v1.1
   installPlanApproval: Automatic
   name: leader-worker-set
   source: redhat-operators
