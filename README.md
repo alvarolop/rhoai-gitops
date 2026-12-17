@@ -380,7 +380,7 @@ Each project is an MLflow workspace. From a workbench, `pip install "mlflow[kube
 The agents work with `mlflow.enabled` (prompts) and `trustyai.enabled` (guardrails). Not included on purpose:
 
 - **OpenShell** (secure agent sandboxes): it is deployed with Helm from the upstream [agent-ops](https://github.com/opendatahub-io/agent-ops) repository, not from the operator.
-- **MCP gateway** (governed gateway for tool calls, Technology Preview): `rhoai-dependencies/operator-mcp-gateway` installs the operator (`mcp-gateway`, channel `preview`, in `mcp-gateway-system`). It needs Connectivity Link and is not configured yet: there is no `Gateway`, `MCPGatewayExtension` or `MCPServerRegistration` in the chart. Its lifecycle is independent of the OpenShift AI operator.
+- **MCP gateway** (governed gateway for tool calls, Technology Preview): since Connectivity Link 1.5 the `rhcl-operator` deploys it itself (API `mcp.kuadrant.io/v1`), with no subscription of its own. It is not configured yet: there is no `Gateway`, `MCPGatewayExtension` or `MCPServerRegistration` in the chart. Its lifecycle is independent of the OpenShift AI operator.
 - **`mcpGuardrailsMode`** of the TrustyAI component: it only says "enables the mcp-guardrails overlay"; it stays `false` until it is documented.
 - **External vector stores** (`externalVectorStores`): about RAG, not agents.
 

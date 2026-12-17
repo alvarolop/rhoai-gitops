@@ -7,21 +7,22 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "-5"
 spec:
-  channel: stable-1.4
+  # 1.5 is one operator: it deploys Authorino, Limitador, DNS, the developer portal and the MCP gateway itself
+  # (KuadrantControlPlane "default"). See "Run MaaS on Red Hat Connectivity Link 1.5" in the RHOAI 3.6 docs.
+  channel: stable-1.5
   installPlanApproval: Automatic
   name: rhcl-operator
   source: redhat-operators
   sourceNamespace: openshift-marketplace
-  # The CSV default (300Mi) is too small for this cluster: the operator reaches ~285Mi at startup, misses its
-  # health probes and loops in CrashLoopBackOff. Also the documented fix for the RHCL 1.5 memory known issue.
+  # The CSV limit (300Mi in 1.4, 500Mi in 1.5) is too small with several gateways: 1.4 used ~380Mi here and looped
+  # in CrashLoopBackOff. Values from the RHOAI 3.6 docs; they only apply to kuadrant-operator-controller-manager.
   config:
     resources:
       requests:
-        cpu: 200m
-        memory: 256Mi
+        cpu: 100m
+        memory: 512Mi
       limits:
-        cpu: "1"
-        memory: 1Gi
+        memory: 2Gi
   # # In disconnected environment, we need to set the related image for the wasm-shim
   # config:
   #   env:
