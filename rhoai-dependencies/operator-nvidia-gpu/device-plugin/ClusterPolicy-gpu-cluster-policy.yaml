@@ -29,7 +29,6 @@ spec:
       enabled: true
     enabled: true
   cdi:
-    default: false
     enabled: true
     nriPluginEnabled: false
   driver:
@@ -71,9 +70,6 @@ spec:
     enabled: true
   gdrcopy:
     enabled: false
-  kataManager:
-    config:
-      artifactsDir: /opt/nvidia-gpu-operator/artifacts/runtimeclasses
   mig:
     strategy: mixed
   kataSandboxDevicePlugin:
