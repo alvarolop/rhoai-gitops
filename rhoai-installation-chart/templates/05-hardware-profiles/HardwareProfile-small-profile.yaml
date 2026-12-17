@@ -1,0 +1,27 @@
+---
+apiVersion: infrastructure.opendatahub.io/v1
+kind: HardwareProfile
+metadata:
+  annotations:
+    opendatahub.io/dashboard-feature-visibility: '[]'
+    opendatahub.io/disabled: 'false'
+    opendatahub.io/display-name: small-profile
+    opendatahub.io/description: Small CPU-only workbenches for notebooks, demos and light work (up to 2 CPUs and 4 GiB). No Kueue queue, so it works in any project.
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+    argocd.argoproj.io/sync-wave: "1"
+  name: small-profile
+  namespace: redhat-ods-applications
+spec:
+  identifiers:
+    - defaultCount: 500m
+      displayName: CPU
+      identifier: cpu
+      maxCount: '2'
+      minCount: 100m
+      resourceType: CPU
+    - defaultCount: 1Gi
+      displayName: Memory
+      identifier: memory
+      maxCount: 4Gi
+      minCount: 512Mi
+      resourceType: Memory
