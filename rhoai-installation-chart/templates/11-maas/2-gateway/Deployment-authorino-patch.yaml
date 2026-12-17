@@ -13,15 +13,11 @@ spec:
     spec:
       containers:
       - name: authorino
+        # RHOAI 3.6 "Configure TLS for MaaS": the service CA bundle is already projected with the service account token, so no
+        # volume is needed (authorino-operator reverts volumes added to this Deployment). Go ignores an unreadable SSL_CERT_FILE.
         env:
         - name: SSL_CERT_FILE
-          value: /etc/ssl/certs/openshift-service-ca/service-ca.crt
-        volumeMounts:
-        - name: openshift-service-ca
-          mountPath: /etc/ssl/certs/openshift-service-ca
-          readOnly: true
-      volumes:
-      - name: openshift-service-ca
-        configMap:
-          name: openshift-service-ca.crt
+          value: /var/run/secrets/kubernetes.io/serviceaccount/service-ca.crt
+        - name: REQUESTS_CA_BUNDLE
+          value: /var/run/secrets/kubernetes.io/serviceaccount/service-ca.crt
 {{- end }}
