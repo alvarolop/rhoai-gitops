@@ -95,8 +95,3 @@ spec:
       # Enables the mcp-guardrails overlay (new in 3.5). With the v2 manifest the v3->v2 conversion dropped it on read
       # and Argo CD showed OutOfSync; v3 keeps it.
       mcpGuardrailsMode: false
-      # LMEvalJob access to the internet / remote code execution. Both are deny by default; set allow only if you trust the sources.
-      eval:
-        lmeval:
-          permitOnline: deny
-          permitCodeExecution: deny
