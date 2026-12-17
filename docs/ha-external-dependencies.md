@@ -15,6 +15,8 @@ Checked against RHOAI 3.6 on 2026-12-17: the chart values, the rendered manifest
 | **Block storage class** (`gp3-csi` here) | Prometheus, Loki ingesters, Tempo (pv), workbenches, the in-cluster databases | Zone-aware; a RWO volume does not move across zones |
 | **RWX storage class** (ODF CephFS, EFS...) | Shared model cache (`LocalModelNamespaceCache.pvcRef`), shared workbench data | Not used today |
 | **Container registry** | OCI model images (`oci://` model URIs), custom workbench and runtime images | Quay or the internal registry |
+| **Extra load balancer IP** (MetalLB on bare metal or on-premises, the cloud load balancer elsewhere) | MaaS gateways (`maas-default-gateway`, one more per tenant) | Exposes each Gateway directly as a `LoadBalancer` Service, without going through the OpenShift router. Today: ClusterIP plus a passthrough Route (`cm-maas-service-override.yaml`). The chart has the MetalLB pool (`metalLB.enabled`, `templates/03-metalLB`, limited to `openshift-ingress`), but `rhoai-dependencies` does not install the MetalLB operator |
+| **OIDC identity provider** (Red Hat build of Keycloak, supported, or the customer's corporate IdP) | MaaS external OIDC authentication and per-tenant identity (`AITenant`), so that API keys belong to users who are not OpenShift users | Today: the Red Hat build of Keycloak operator (`rhbk-operator`, `stable-v26.6`) from the `keycloak` Argo CD app (keycloak-playground repo), used by the `maas-keycloak` tenant. For HA: `instances: 2+` and an external PostgreSQL |
 
 ## Per component
 
