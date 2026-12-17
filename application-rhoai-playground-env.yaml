@@ -29,6 +29,8 @@ spec:
       jqPathExpressions:
         - .spec.template.spec.containers[] | select(.name == "kube-rbac-proxy")
         - .spec.template.spec.volumes[]
+        # MLFLOW_* variables that the webhook injects for the opendatahub.io/mlflow-instance annotation
+        - .spec.template.spec.containers[].env[]? | select(.name | startswith("MLFLOW_"))
 
   syncPolicy:
     automated:
