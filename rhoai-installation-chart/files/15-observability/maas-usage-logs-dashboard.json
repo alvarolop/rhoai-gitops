@@ -1,0 +1,630 @@
+{
+  "display": {
+    "name": "Alvaro - MaaS usage (logs)",
+    "description": "MaaS usage from the RHOAI 3.6 usage logs (LokiStack): exact token and request counts per subscription, API key and model, with prompt and completion split."
+  },
+  "duration": "1h",
+  "variables": [
+    {
+      "kind": "ListVariable",
+      "spec": {
+        "name": "subscription",
+        "display": {
+          "name": "Subscription",
+          "hidden": false
+        },
+        "allowAllValue": true,
+        "allowMultiple": true,
+        "customAllValue": ".*",
+        "defaultValue": "$__all",
+        "plugin": {
+          "kind": "LokiLogQLVariable",
+          "spec": {
+            "datasource": {
+              "kind": "LokiDatasource",
+              "name": "usage-logs-all"
+            },
+            "labelName": "subscription",
+            "expr": "count by (subscription) (count_over_time({service_name=\"models-as-a-service\", subscription!=\"-\"} [$__range]))"
+          }
+        }
+      }
+    },
+    {
+      "kind": "ListVariable",
+      "spec": {
+        "name": "model",
+        "display": {
+          "name": "Model",
+          "hidden": false
+        },
+        "allowAllValue": true,
+        "allowMultiple": true,
+        "customAllValue": ".*",
+        "defaultValue": "$__all",
+        "plugin": {
+          "kind": "LokiLogQLVariable",
+          "spec": {
+            "datasource": {
+              "kind": "LokiDatasource",
+              "name": "usage-logs-all"
+            },
+            "labelName": "model",
+            "expr": "count by (model) (count_over_time({service_name=\"models-as-a-service\", model!=\"-\"} [$__range]))"
+          }
+        }
+      }
+    }
+  ],
+  "panels": {
+    "totalTokens": {
+      "kind": "Panel",
+      "spec": {
+        "display": {
+          "name": "Total tokens",
+          "description": "Tokens of successful requests in the range."
+        },
+        "plugin": {
+          "kind": "StatChart",
+          "spec": {
+            "calculation": "last",
+            "format": {
+              "unit": "decimal",
+              "shortValues": true
+            }
+          }
+        },
+        "queries": [
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "LokiTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "LokiDatasource",
+                    "name": "usage-logs-all"
+                  },
+                  "query": "sum(sum_over_time({service_name=\"models-as-a-service\", subscription=~\"$subscription\", subscription!=\"-\", model=~\"$model\", response_type=\"hit\"} | unwrap tokens_total [$__range])) or vector(0)"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "promptTokens": {
+      "kind": "Panel",
+      "spec": {
+        "display": {
+          "name": "Prompt tokens",
+          "description": "Input tokens of successful requests."
+        },
+        "plugin": {
+          "kind": "StatChart",
+          "spec": {
+            "calculation": "last",
+            "format": {
+              "unit": "decimal",
+              "shortValues": true
+            }
+          }
+        },
+        "queries": [
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "LokiTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "LokiDatasource",
+                    "name": "usage-logs-all"
+                  },
+                  "query": "sum(sum_over_time({service_name=\"models-as-a-service\", subscription=~\"$subscription\", subscription!=\"-\", model=~\"$model\", response_type=\"hit\"} | unwrap tokens_prompt [$__range])) or vector(0)"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "completionTokens": {
+      "kind": "Panel",
+      "spec": {
+        "display": {
+          "name": "Completion tokens",
+          "description": "Generated tokens of successful requests."
+        },
+        "plugin": {
+          "kind": "StatChart",
+          "spec": {
+            "calculation": "last",
+            "format": {
+              "unit": "decimal",
+              "shortValues": true
+            }
+          }
+        },
+        "queries": [
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "LokiTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "LokiDatasource",
+                    "name": "usage-logs-all"
+                  },
+                  "query": "sum(sum_over_time({service_name=\"models-as-a-service\", subscription=~\"$subscription\", subscription!=\"-\", model=~\"$model\", response_type=\"hit\"} | unwrap tokens_completion [$__range])) or vector(0)"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "requests": {
+      "kind": "Panel",
+      "spec": {
+        "display": {
+          "name": "Requests (2xx)",
+          "description": "Successful requests in the range."
+        },
+        "plugin": {
+          "kind": "StatChart",
+          "spec": {
+            "calculation": "last",
+            "format": {
+              "unit": "decimal",
+              "shortValues": true
+            }
+          }
+        },
+        "queries": [
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "LokiTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "LokiDatasource",
+                    "name": "usage-logs-all"
+                  },
+                  "query": "sum(count_over_time({service_name=\"models-as-a-service\", subscription=~\"$subscription\", subscription!=\"-\", model=~\"$model\", response_type=\"hit\"} [$__range])) or vector(0)"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "rateLimited": {
+      "kind": "Panel",
+      "spec": {
+        "display": {
+          "name": "Rate limited (429)",
+          "description": "Requests rejected by the subscription limits."
+        },
+        "plugin": {
+          "kind": "StatChart",
+          "spec": {
+            "calculation": "last",
+            "format": {
+              "unit": "decimal",
+              "shortValues": true
+            }
+          }
+        },
+        "queries": [
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "LokiTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "LokiDatasource",
+                    "name": "usage-logs-all"
+                  },
+                  "query": "sum(count_over_time({service_name=\"models-as-a-service\", subscription=~\"$subscription\", subscription!=\"-\", model=~\"$model\", response_type=\"rate_limit\"} [$__range])) or vector(0)"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "tokensBySubscription": {
+      "kind": "Panel",
+      "spec": {
+        "display": {
+          "name": "Tokens per 5 min, by subscription",
+          "description": "Total tokens of successful requests, summed in 5-minute buckets."
+        },
+        "plugin": {
+          "kind": "TimeSeriesChart",
+          "spec": {
+            "legend": {
+              "mode": "table",
+              "position": "bottom",
+              "values": [
+                "sum"
+              ]
+            },
+            "visual": {
+              "display": "line",
+              "lineWidth": 2,
+              "areaOpacity": 0.4,
+              "stack": "all",
+              "connectNulls": false
+            },
+            "yAxis": {
+              "format": {
+                "unit": "decimal"
+              },
+              "min": 0
+            }
+          }
+        },
+        "queries": [
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "LokiTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "LokiDatasource",
+                    "name": "usage-logs-all"
+                  },
+                  "query": "sum by (subscription) (sum_over_time({service_name=\"models-as-a-service\", subscription=~\"$subscription\", subscription!=\"-\", model=~\"$model\", response_type=\"hit\"} | unwrap tokens_total [5m]))"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "requestsByCode": {
+      "kind": "Panel",
+      "spec": {
+        "display": {
+          "name": "Requests per 5 min, by response code",
+          "description": "Every request that reached the MaaS gateway, by HTTP status."
+        },
+        "plugin": {
+          "kind": "TimeSeriesChart",
+          "spec": {
+            "legend": {
+              "mode": "table",
+              "position": "bottom",
+              "values": [
+                "sum"
+              ]
+            },
+            "visual": {
+              "display": "line",
+              "lineWidth": 2,
+              "areaOpacity": 0.4,
+              "stack": "none",
+              "connectNulls": false
+            },
+            "yAxis": {
+              "format": {
+                "unit": "decimal"
+              },
+              "min": 0
+            }
+          }
+        },
+        "queries": [
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "LokiTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "LokiDatasource",
+                    "name": "usage-logs-all"
+                  },
+                  "query": "sum by (response_code) (count_over_time({service_name=\"models-as-a-service\", subscription=~\"$subscription\", subscription!=\"-\", model=~\"$model\"} [5m]))"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "usageTable": {
+      "kind": "Panel",
+      "spec": {
+        "display": {
+          "name": "Usage per subscription, API key and model",
+          "description": "Exact sums of the usage records in the selected range."
+        },
+        "plugin": {
+          "kind": "Table",
+          "spec": {
+            "density": "compact",
+            "pagination": true,
+            "transforms": [
+              {
+                "kind": "MergeSeries",
+                "spec": {}
+              }
+            ],
+            "columnSettings": [
+              {
+                "name": "timestamp",
+                "hide": true
+              },
+              {
+                "name": "subscription",
+                "header": "Subscription",
+                "align": "left",
+                "enableSorting": true
+              },
+              {
+                "name": "key_name",
+                "header": "API key",
+                "align": "left",
+                "enableSorting": true
+              },
+              {
+                "name": "model",
+                "header": "Model",
+                "align": "left",
+                "enableSorting": true
+              },
+              {
+                "name": "value #1",
+                "header": "Prompt tokens",
+                "align": "right",
+                "enableSorting": true,
+                "format": {
+                  "unit": "decimal",
+                  "decimalPlaces": 0
+                }
+              },
+              {
+                "name": "value #2",
+                "header": "Completion tokens",
+                "align": "right",
+                "enableSorting": true,
+                "format": {
+                  "unit": "decimal",
+                  "decimalPlaces": 0
+                }
+              },
+              {
+                "name": "value #3",
+                "header": "Total tokens",
+                "align": "right",
+                "enableSorting": true,
+                "format": {
+                  "unit": "decimal",
+                  "decimalPlaces": 0
+                },
+                "sort": "desc"
+              },
+              {
+                "name": "value #4",
+                "header": "Requests (2xx)",
+                "align": "right",
+                "enableSorting": true,
+                "format": {
+                  "unit": "decimal",
+                  "decimalPlaces": 0
+                }
+              },
+              {
+                "name": "value #5",
+                "header": "Rate limited (429)",
+                "align": "right",
+                "enableSorting": true,
+                "format": {
+                  "unit": "decimal",
+                  "decimalPlaces": 0
+                }
+              }
+            ]
+          }
+        },
+        "queries": [
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "LokiTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "LokiDatasource",
+                    "name": "usage-logs-all"
+                  },
+                  "query": "sum by (subscription, key_name, model) (sum_over_time({service_name=\"models-as-a-service\", subscription=~\"$subscription\", subscription!=\"-\", model=~\"$model\", response_type=\"hit\"} | unwrap tokens_prompt [$__range]))"
+                }
+              }
+            }
+          },
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "LokiTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "LokiDatasource",
+                    "name": "usage-logs-all"
+                  },
+                  "query": "sum by (subscription, key_name, model) (sum_over_time({service_name=\"models-as-a-service\", subscription=~\"$subscription\", subscription!=\"-\", model=~\"$model\", response_type=\"hit\"} | unwrap tokens_completion [$__range]))"
+                }
+              }
+            }
+          },
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "LokiTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "LokiDatasource",
+                    "name": "usage-logs-all"
+                  },
+                  "query": "sum by (subscription, key_name, model) (sum_over_time({service_name=\"models-as-a-service\", subscription=~\"$subscription\", subscription!=\"-\", model=~\"$model\", response_type=\"hit\"} | unwrap tokens_total [$__range]))"
+                }
+              }
+            }
+          },
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "LokiTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "LokiDatasource",
+                    "name": "usage-logs-all"
+                  },
+                  "query": "sum by (subscription, key_name, model) (count_over_time({service_name=\"models-as-a-service\", subscription=~\"$subscription\", subscription!=\"-\", model=~\"$model\", response_type=\"hit\"} [$__range]))"
+                }
+              }
+            }
+          },
+          {
+            "kind": "TimeSeriesQuery",
+            "spec": {
+              "plugin": {
+                "kind": "LokiTimeSeriesQuery",
+                "spec": {
+                  "datasource": {
+                    "kind": "LokiDatasource",
+                    "name": "usage-logs-all"
+                  },
+                  "query": "sum by (subscription, key_name, model) (count_over_time({service_name=\"models-as-a-service\", subscription=~\"$subscription\", subscription!=\"-\", model=~\"$model\", response_type=\"rate_limit\"} [$__range]))"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "layouts": [
+    {
+      "kind": "Grid",
+      "spec": {
+        "display": {
+          "title": "Overview",
+          "collapse": {
+            "open": true
+          }
+        },
+        "items": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 5,
+            "height": 4,
+            "content": {
+              "$ref": "#/spec/panels/totalTokens"
+            }
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "width": 5,
+            "height": 4,
+            "content": {
+              "$ref": "#/spec/panels/promptTokens"
+            }
+          },
+          {
+            "x": 10,
+            "y": 0,
+            "width": 5,
+            "height": 4,
+            "content": {
+              "$ref": "#/spec/panels/completionTokens"
+            }
+          },
+          {
+            "x": 15,
+            "y": 0,
+            "width": 5,
+            "height": 4,
+            "content": {
+              "$ref": "#/spec/panels/requests"
+            }
+          },
+          {
+            "x": 20,
+            "y": 0,
+            "width": 4,
+            "height": 4,
+            "content": {
+              "$ref": "#/spec/panels/rateLimited"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "Grid",
+      "spec": {
+        "display": {
+          "title": "Over time",
+          "collapse": {
+            "open": true
+          }
+        },
+        "items": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 8,
+            "content": {
+              "$ref": "#/spec/panels/tokensBySubscription"
+            }
+          },
+          {
+            "x": 12,
+            "y": 0,
+            "width": 12,
+            "height": 8,
+            "content": {
+              "$ref": "#/spec/panels/requestsByCode"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "Grid",
+      "spec": {
+        "display": {
+          "title": "Detail",
+          "collapse": {
+            "open": true
+          }
+        },
+        "items": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 24,
+            "height": 10,
+            "content": {
+              "$ref": "#/spec/panels/usageTable"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

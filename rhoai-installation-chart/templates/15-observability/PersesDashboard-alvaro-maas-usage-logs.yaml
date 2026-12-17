@@ -1,0 +1,17 @@
+{{- if and .Values.modelsAsService.enabled .Values.modelsAsService.usageLogs.enabled }}
+---
+# Perses dashboard (console Observe > Dashboards, project redhat-ods-monitoring): MaaS usage from the RHOAI 3.6 usage logs,
+# with exact token and request counts per subscription, API key and model. It reads the usage-logs-all LokiDatasource that
+# the MaaS controller creates in this namespace, so it lives there too (Perses datasources are per project).
+apiVersion: perses.dev/v1alpha2
+kind: PersesDashboard
+metadata:
+  name: alvaro-maas-usage-logs
+  namespace: redhat-ods-monitoring
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  config:
+{{- .Files.Get "files/15-observability/maas-usage-logs-dashboard.json" | nindent 4 }}
+{{- end }}
