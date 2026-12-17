@@ -258,8 +258,8 @@
               "display": "line",
               "lineWidth": 2,
               "areaOpacity": 0.4,
-              "stack": "all",
-              "connectNulls": false
+              "connectNulls": false,
+              "stack": "all"
             },
             "yAxis": {
               "format": {
@@ -309,7 +309,6 @@
               "display": "line",
               "lineWidth": 2,
               "areaOpacity": 0.4,
-              "stack": "none",
               "connectNulls": false
             },
             "yAxis": {
