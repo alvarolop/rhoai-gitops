@@ -12,6 +12,9 @@ metadata:
     argocd.argoproj.io/sync-options: ServerSideApply=true,SkipDryRunOnMissingResource=true
     argocd.argoproj.io/sync-wave: "5"
 spec:
+  # External models (Gemini in rhoai-agentic): MaaS only applies their path and targetModel with this on; off, AI Studio answers 404
+  apiTranslation:
+    enabled: true
   telemetry:
     enabled: true
     metrics:
