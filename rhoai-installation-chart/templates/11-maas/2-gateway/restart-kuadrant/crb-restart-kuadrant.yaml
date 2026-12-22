@@ -1,4 +1,4 @@
-{{- if or .Values.modelsAsService.enabled .Values.llm_d.ocpRouteGateway.enabled }}
+{{- if or .Values.modelsAsService.enabled .Values.llm_d.enabled }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding

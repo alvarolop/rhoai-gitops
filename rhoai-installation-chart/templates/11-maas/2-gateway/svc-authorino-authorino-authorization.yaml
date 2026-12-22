@@ -1,4 +1,4 @@
-{{ if .Values.llm_d.enabled }}
+{{ if or .Values.modelsAsService.enabled .Values.llm_d.enabled }}
 ---
 apiVersion: v1
 kind: Service

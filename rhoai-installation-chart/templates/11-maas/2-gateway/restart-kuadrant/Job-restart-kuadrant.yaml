@@ -1,4 +1,4 @@
-{{- if or .Values.modelsAsService.enabled .Values.llm_d.ocpRouteGateway.enabled }}
+{{- if or .Values.modelsAsService.enabled .Values.llm_d.enabled }}
 ---
 # The Kuadrant operator checks for the Gateway API provider (Istio) only when it starts. On a new cluster it starts
 # before the provider exists (the Ingress operator installs it when the first GatewayClass appears), so Kuadrant stays

@@ -106,11 +106,9 @@ grafana:
   enabled: true
 
 llm_d:
+  # llm-d in the dashboard, its Grafana dashboards and the in-cluster openshift-ai-inference gateway (GatewayClass +
+  # Gateway, ClusterIP), the KServe default for models that are not published through MaaS
   enabled: true
-  # Direct llm-d gateway: GatewayClass + ConfigMap service override + Gateway (ClusterIP via
-  # infrastructure.parametersRef) + Route (reencrypt, as the gateway of OpenShift AI itself).
-  ocpRouteGateway:
-    enabled: true
 
 # https://access.redhat.com/articles/7136121
 mlflow:

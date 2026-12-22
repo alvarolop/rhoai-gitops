@@ -1,4 +1,4 @@
-{{ if and .Values.llm_d.enabled .Values.llm_d.ocpRouteGateway.enabled }}
+{{ if .Values.llm_d.enabled }}
 ---
 # ConfigMap to inject Service CA annotation into Gateway-created Service
 # This makes the Service CA operator automatically generate a TLS certificate

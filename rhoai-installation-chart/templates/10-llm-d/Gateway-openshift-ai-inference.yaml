@@ -1,4 +1,4 @@
-{{ if and .Values.llm_d.enabled .Values.llm_d.ocpRouteGateway.enabled }}
+{{ if .Values.llm_d.enabled }}
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
@@ -18,9 +18,9 @@ spec:
       kind: ConfigMap
       name: openshift-ai-inference-service-override
   listeners:
-    # One listener without hostname, like the gateway of OpenShift AI itself. The router (reencrypt Route) connects with
-    # the SNI of the Service, and a listener bound to a hostname resets any other SNI (HTTP 503 at the Route). The
-    # certificate comes from the service CA and also covers the in-cluster name (Nemo Guardrails, etc.).
+    # In-cluster only (ClusterIP, no Route): KServe's default gateway (kserveIngressGateway) for models that are not
+    # published through MaaS. One listener without hostname, like the gateway of OpenShift AI itself, so any SNI works;
+    # the certificate comes from the service CA and covers the in-cluster name (Nemo Guardrails, etc.).
     - name: https
       port: 443
       protocol: HTTPS
