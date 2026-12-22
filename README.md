@@ -84,7 +84,7 @@ The templates of `rhoai-installation-chart` are numbered in the order that makes
 | `08-feature-store` | Feast feature stores |
 | `09-mlflow` | MLflow tracking server |
 | `10-llm-d` | Direct llm-d gateway and dashboards |
-| `11-maas` | Models-as-a-Service: `1-db`, `2-gateway`, `3-observability`, `4-grafana`, `5-demo` (demo content: the simulator model with its subscriptions, the only model of this repo, the access to the models of rhoai-serving is generated there), `6-keycloak` (only the namespace of the Keycloak tenant, with its LocalQueues and DRA claim templates) |
+| `11-maas` | Models-as-a-Service: `1-db`, `2-gateway` (with `restart-kuadrant`, the hook that restarts the Kuadrant operator when it started before Istio, and its RBAC), `3-observability`, `4-grafana`, `5-demo` (demo content: the simulator model with its subscriptions, the only model of this repo, the access to the models of rhoai-serving is generated there), `6-keycloak` (only the namespace of the Keycloak tenant, with its LocalQueues and DRA claim templates) |
 | `12-evalhub` | EvalHub: `1-db`, `2-evalhub` |
 | `13-training` | `rhoai-training` project for training jobs, enabled with `training.enabled` (Kubeflow Trainer v2): Kueue namespace with its LocalQueues, no jobs. See [docs/training-options.md](docs/training-options.md) |
 | `14-nim` | `nim.enabled` (default `true`): the models project of the NVIDIA NIM platform (`nim.namespace`, `rhoai-nim-models`, adopted if it already exists), with its Kueue LocalQueues and DRA claim templates. It also sets `kserve.nim` in the `DataScienceCluster` and shows the NIM option in the dashboard. The `Account` CR and the NGC secrets are in [rhoai-nim](https://github.com/alvarolop/rhoai-nim) |
