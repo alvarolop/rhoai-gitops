@@ -1,0 +1,19 @@
+---
+# COO 1.5.7 also guards the Perses server CR with the virtual resource perses.authorization.observability.openshift.io
+# and, unlike dashboards and datasources, ships no editor role for it. RHOAI 3.6 needs it to create its
+# data-science-perses (redhat-ods-monitoring), the server behind the RHOAI observability dashboards.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: rhoai-perses-writer
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+rules:
+  - apiGroups:
+      - authorization.observability.openshift.io
+    resources:
+      - perses
+    verbs:
+      - create
+      - update
+      - delete

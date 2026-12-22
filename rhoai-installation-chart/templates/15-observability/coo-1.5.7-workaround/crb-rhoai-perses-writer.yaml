@@ -1,0 +1,17 @@
+---
+# Only the RHOAI monitoring controller (odh-observability) gets it. A ClusterRoleBinding and not a RoleBinding in
+# redhat-ods-monitoring, because that namespace only exists once RHOAI has started its monitoring.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: rhoai-perses-writer
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: rhoai-perses-writer
+subjects:
+  - kind: ServiceAccount
+    name: odh-observability
+    namespace: redhat-ods-applications

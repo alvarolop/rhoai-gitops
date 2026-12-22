@@ -1,0 +1,23 @@
+---
+# COO 1.5.7 (CVE-2026-133354) adds the ValidatingAdmissionPolicy authorize-cr-writes.observability.openshift.io: a write
+# to its CRs also needs the same verb on the virtual <resource>.authorization.observability.openshift.io. COO ships the
+# editor ClusterRole but binds it to nobody, so RHOAI cannot apply its Perses dashboards and ServiceMonitors.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: rhoai-operator-monitoringstack-editor
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: coo-monitoringstack-editor
+# The operator writes the DSCI monitoring objects; since RHOAI 3.6 each module (KServe, TrustyAI, Ray...) runs its own
+# controller in redhat-ods-applications and writes its own dashboards, so both namespaces are bound as a whole.
+subjects:
+  - kind: Group
+    apiGroup: rbac.authorization.k8s.io
+    name: system:serviceaccounts:redhat-ods-operator
+  - kind: Group
+    apiGroup: rbac.authorization.k8s.io
+    name: system:serviceaccounts:redhat-ods-applications
