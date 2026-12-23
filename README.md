@@ -88,7 +88,7 @@ The templates of `rhoai-installation-chart` are numbered in the order that makes
 | `12-evalhub` | EvalHub: `1-db`, `2-evalhub` |
 | `13-training` | `rhoai-training` project for training jobs, enabled with `training.enabled` (Kubeflow Trainer v2): Kueue namespace with its LocalQueues, no jobs. See [docs/training-options.md](docs/training-options.md) |
 | `14-nim` | `nim.enabled` (default `true`): the models project of the NVIDIA NIM platform (`nim.namespace`, `rhoai-nim-models`, adopted if it already exists), with its Kueue LocalQueues and DRA claim templates. It also sets `kserve.nim` in the `DataScienceCluster` and shows the NIM option in the dashboard. The `Account` CR and the NGC secrets are in [rhoai-nim](https://github.com/alvarolop/rhoai-nim) |
-| `15-observability` | MaaS consumption dashboards for the console (ConfigMap and Perses) and the LokiStack policy they need, plus `coo-1.5.7-workaround`: the RBAC that the COO 1.5.7 admission policy asks of RHOAI to write its dashboards, ServiceMonitors and Perses server. Drop it once RHOAI grants it itself |
+| `15-observability` | MaaS consumption dashboards for the console (ConfigMap and Perses) and the LokiStack policy they need; `community-dashboards`: "[C] - Cost per Token" from rhoai-community-dashboards (`communityDashboards.costPerToken`, hardware cost in `hardwareCostPerYear`); plus `coo-1.5.7-workaround`: the RBAC that the COO 1.5.7 admission policy asks of RHOAI to write its dashboards, ServiceMonitors and Perses server. Drop it once RHOAI grants it itself |
 
 ## Installation
 

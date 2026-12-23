@@ -105,6 +105,15 @@ dra:
 grafana:
   enabled: true
 
+# Community dashboards (rh-aiservices-bu/rhoai-community-dashboards) in the RHOAI Observability page
+communityDashboards:
+  # "[C] - Cost per Token": vLLM token mix priced against commercial API list prices and the amortized hardware
+  costPerToken:
+    enabled: true
+    # Fully loaded yearly cost of the hardware that serves the models, in USD (amortization or rental, power, cooling,
+    # operations). Default of the dashboard "HW $/yr" variable, which can still be changed while viewing it
+    hardwareCostPerYear: 0
+
 llm_d:
   # llm-d in the dashboard, its Grafana dashboards and the in-cluster openshift-ai-inference gateway (GatewayClass +
   # Gateway, ClusterIP), the KServe default for models that are not published through MaaS

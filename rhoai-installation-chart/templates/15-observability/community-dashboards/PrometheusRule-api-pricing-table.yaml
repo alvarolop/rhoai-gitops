@@ -1,0 +1,8 @@
+{{- if .Values.communityDashboards.costPerToken.enabled }}
+{{- /*
+API list prices (rhai_api_pricing_mtok) for the Cost per Token dashboard, from rh-aiservices-bu/rhoai-community-dashboards
+(dashboards/cost-per-token/rules, commit b17d92c), copied untouched to files/. Without it the API comparison panels
+are empty.
+*/}}
+{{ .Files.Get "files/15-observability/community-dashboards/pricing-rule.yaml" }}
+{{- end }}

@@ -1,0 +1,13 @@
+{{- if .Values.communityDashboards.costPerToken.enabled }}
+{{- /*
+"[C] - Cost per Token" from rh-aiservices-bu/rhoai-community-dashboards (dashboards/cost-per-token, commit b17d92c),
+copied untouched to files/ so a refresh is a plain copy. Only the default of the "HW $/yr" variable is replaced with
+communityDashboards.costPerToken.hardwareCostPerYear; the render fails if upstream changes that line.
+*/}}
+{{- $src := .Files.Get "files/15-observability/community-dashboards/cost-per-token.yaml" }}
+{{- $old := "name: hw_cost_year\n          value: \"0\"" }}
+{{- if not (contains $old $src) }}
+{{- fail "cost-per-token.yaml: the hw_cost_year default changed upstream, update this template" }}
+{{- end }}
+{{ replace $old (printf "name: hw_cost_year\n          value: %q" (toString .Values.communityDashboards.costPerToken.hardwareCostPerYear)) $src }}
+{{- end }}
